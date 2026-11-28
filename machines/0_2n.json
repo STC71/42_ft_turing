@@ -1,0 +1,18 @@
+{
+  "name": "0_2n",
+  "alphabet": [ "0", "y", "n", "." ],
+  "blank": ".",
+  "states": [ "even_zeros", "odd_zeros", "HALT" ],
+  "initial": "even_zeros",
+  "finals": [ "HALT" ],
+  "transitions": {
+    "even_zeros": [
+      { "read": "0", "to_state": "odd_zeros", "write": "0", "action": "RIGHT" },
+      { "read": ".", "to_state": "HALT", "write": "y", "action": "RIGHT" }
+    ],
+    "odd_zeros": [
+      { "read": "0", "to_state": "even_zeros", "write": "0", "action": "RIGHT" },
+      { "read": ".", "to_state": "HALT", "write": "n", "action": "RIGHT" }
+    ]
+  }
+}

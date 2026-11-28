@@ -1,0 +1,60 @@
+{
+  "name": "universal_unary_add",
+  "alphabet": [
+    "A", "I", "F", "T", ":", "/", ";", ">", "#",
+    "S", "L", "C", "R", "E", "H",
+    "1", ".", "+", "="
+  ],
+  "blank": ".",
+  "states": [
+    "parse_header",
+    "sim_S",
+    "sim_L",
+    "sim_C",
+    "sim_R",
+    "sim_E",
+    "HALT"
+  ],
+  "initial": "parse_header",
+  "finals": [ "HALT" ],
+  "transitions": {
+    "parse_header": [
+      { "read": "A", "to_state": "parse_header", "write": "A", "action": "RIGHT" },
+      { "read": "I", "to_state": "parse_header", "write": "I", "action": "RIGHT" },
+      { "read": "F", "to_state": "parse_header", "write": "F", "action": "RIGHT" },
+      { "read": "T", "to_state": "parse_header", "write": "T", "action": "RIGHT" },
+      { "read": ":", "to_state": "parse_header", "write": ":", "action": "RIGHT" },
+      { "read": "/", "to_state": "parse_header", "write": "/", "action": "RIGHT" },
+      { "read": ";", "to_state": "parse_header", "write": ";", "action": "RIGHT" },
+      { "read": ">", "to_state": "parse_header", "write": ">", "action": "RIGHT" },
+      { "read": "S", "to_state": "parse_header", "write": "S", "action": "RIGHT" },
+      { "read": "L", "to_state": "parse_header", "write": "L", "action": "RIGHT" },
+      { "read": "C", "to_state": "parse_header", "write": "C", "action": "RIGHT" },
+      { "read": "R", "to_state": "parse_header", "write": "R", "action": "RIGHT" },
+      { "read": "E", "to_state": "parse_header", "write": "E", "action": "RIGHT" },
+      { "read": "H", "to_state": "parse_header", "write": "H", "action": "RIGHT" },
+      { "read": "1", "to_state": "parse_header", "write": "1", "action": "RIGHT" },
+      { "read": ".", "to_state": "parse_header", "write": ".", "action": "RIGHT" },
+      { "read": "+", "to_state": "parse_header", "write": "+", "action": "RIGHT" },
+      { "read": "=", "to_state": "parse_header", "write": "=", "action": "RIGHT" },
+      { "read": "#", "to_state": "sim_S", "write": "#", "action": "RIGHT" }
+    ],
+    "sim_S": [
+      { "read": "1", "to_state": "sim_L", "write": "1", "action": "RIGHT" }
+    ],
+    "sim_L": [
+      { "read": "1", "to_state": "sim_L", "write": "1", "action": "RIGHT" },
+      { "read": "+", "to_state": "sim_C", "write": "1", "action": "RIGHT" }
+    ],
+    "sim_C": [
+      { "read": "1", "to_state": "sim_R", "write": "1", "action": "RIGHT" }
+    ],
+    "sim_R": [
+      { "read": "1", "to_state": "sim_R", "write": "1", "action": "RIGHT" },
+      { "read": "=", "to_state": "sim_E", "write": ".", "action": "LEFT" }
+    ],
+    "sim_E": [
+      { "read": "1", "to_state": "HALT", "write": ".", "action": "LEFT" }
+    ]
+  }
+}

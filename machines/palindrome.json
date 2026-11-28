@@ -1,0 +1,73 @@
+{
+  "name": "palindrome",
+  "alphabet": [ "0", "1", "X", "Y", "y", "n", "." ],
+  "blank": ".",
+  "states": [
+    "check_next",
+    "match_zero_go_right",
+    "match_zero_check_end",
+    "match_one_go_right",
+    "match_one_check_end",
+    "return_left",
+    "fail_go_end",
+    "write_yes",
+    "write_no",
+    "HALT"
+  ],
+  "initial": "check_next",
+  "finals": [ "HALT" ],
+  "transitions": {
+    "check_next": [
+      { "read": "0", "to_state": "match_zero_go_right", "write": "X", "action": "RIGHT" },
+      { "read": "1", "to_state": "match_one_go_right", "write": "Y", "action": "RIGHT" },
+      { "read": "X", "to_state": "write_yes", "write": "X", "action": "RIGHT" },
+      { "read": "Y", "to_state": "write_yes", "write": "Y", "action": "RIGHT" },
+      { "read": ".", "to_state": "HALT", "write": "y", "action": "RIGHT" }
+    ],
+    "match_zero_go_right": [
+      { "read": "0", "to_state": "match_zero_go_right", "write": "0", "action": "RIGHT" },
+      { "read": "1", "to_state": "match_zero_go_right", "write": "1", "action": "RIGHT" },
+      { "read": "X", "to_state": "match_zero_check_end", "write": "X", "action": "LEFT" },
+      { "read": "Y", "to_state": "match_zero_check_end", "write": "Y", "action": "LEFT" },
+      { "read": ".", "to_state": "match_zero_check_end", "write": ".", "action": "LEFT" }
+    ],
+    "match_zero_check_end": [
+      { "read": "X", "to_state": "write_yes", "write": "X", "action": "RIGHT" },
+      { "read": "0", "to_state": "return_left", "write": "X", "action": "LEFT" },
+      { "read": "1", "to_state": "fail_go_end", "write": "1", "action": "RIGHT" }
+    ],
+    "match_one_go_right": [
+      { "read": "0", "to_state": "match_one_go_right", "write": "0", "action": "RIGHT" },
+      { "read": "1", "to_state": "match_one_go_right", "write": "1", "action": "RIGHT" },
+      { "read": "X", "to_state": "match_one_check_end", "write": "X", "action": "LEFT" },
+      { "read": "Y", "to_state": "match_one_check_end", "write": "Y", "action": "LEFT" },
+      { "read": ".", "to_state": "match_one_check_end", "write": ".", "action": "LEFT" }
+    ],
+    "match_one_check_end": [
+      { "read": "Y", "to_state": "write_yes", "write": "Y", "action": "RIGHT" },
+      { "read": "1", "to_state": "return_left", "write": "Y", "action": "LEFT" },
+      { "read": "0", "to_state": "fail_go_end", "write": "0", "action": "RIGHT" }
+    ],
+    "return_left": [
+      { "read": "0", "to_state": "return_left", "write": "0", "action": "LEFT" },
+      { "read": "1", "to_state": "return_left", "write": "1", "action": "LEFT" },
+      { "read": "X", "to_state": "check_next", "write": "X", "action": "RIGHT" },
+      { "read": "Y", "to_state": "check_next", "write": "Y", "action": "RIGHT" }
+    ],
+    "fail_go_end": [
+      { "read": "0", "to_state": "fail_go_end", "write": "0", "action": "RIGHT" },
+      { "read": "1", "to_state": "fail_go_end", "write": "1", "action": "RIGHT" },
+      { "read": "X", "to_state": "fail_go_end", "write": "X", "action": "RIGHT" },
+      { "read": "Y", "to_state": "fail_go_end", "write": "Y", "action": "RIGHT" },
+      { "read": ".", "to_state": "HALT", "write": "n", "action": "RIGHT" }
+    ],
+    "write_yes": [
+      { "read": "X", "to_state": "write_yes", "write": "X", "action": "RIGHT" },
+      { "read": "Y", "to_state": "write_yes", "write": "Y", "action": "RIGHT" },
+      { "read": ".", "to_state": "HALT", "write": "y", "action": "RIGHT" }
+    ],
+    "write_no": [
+      { "read": ".", "to_state": "HALT", "write": "n", "action": "RIGHT" }
+    ]
+  }
+}

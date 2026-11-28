@@ -1,0 +1,340 @@
+# 🐫 Ocaml.md — Guía Práctica de OCaml desde Cero para `ft_turing`
+
+> **«Aprender un lenguaje funcional no es aprender trucos raros: es aprender a describir transformaciones de datos sin efectos colaterales ocultos.»**
+
+Esta guía está pensada para que cualquier persona —incluso sin experiencia previa en programación o viniendo de lenguajes como C, C++, Python o JavaScript— entienda **qué hace cada pieza de código en `ft_turing`, cómo funciona por dentro, por qué se elige esa solución y para qué sirve**.
+
+📌 **Guía viva y acumulativa:** en cada bloque del proyecto ampliamos este documento incorporando todo lo aprendido y lo nuevo del módulo correspondiente, sumando siempre sin perder explicaciones previas.
+
+🔗 **Navegación cruzada de la documentación:**
+* 🏠 **[`README.md`](./README.md)** — Visión general del proyecto, historia de la Máquina de Turing, compilación y uso.
+* 🧩 **[`json.md`](./json.md)** — Guía visual y práctica para entender los archivos JSON y las 5 máquinas de Turing.
+
+---
+
+## 🧭 1. ¿Qué es el paradigma funcional y por qué importa aquí?
+
+En la programación imperativa tradicional (como un bucle `for` que va tachando casillas en una hoja de cálculo y modificando variables sueltas), el estado cambia en el sitio a cada paso. En el **paradigma funcional**, en vez de *machacar* datos existentes, **transformamos datos de entrada en nuevos datos de salida** mediante funciones.
+
+### 🍳 Ejemplo cotidiano: una receta de cocina frente a una pizarra borrable
+
+* **Estilo imperativo:** tienes un bol donde vas echando cosas, sacando cosas y sobrescribiendo notas en una pizarra; si pierdes el orden, cuesta saber qué había antes.
+
+* **Estilo funcional:** cada paso toma una cesta con ingredientes y devuelve una cesta nueva con el paso hecho, sin borrar lo anterior. Si algo sale mal, sabes exactamente qué entró en cada transformación.
+
+En `ft_turing` esto encaja de maravilla: cada paso de la Máquina de Turing toma una **configuración actual** (cinta, posición del cabezal, estado) y devuelve una **nueva configuración** (o indica que terminó o se bloqueó).
+
+### ✅ Reglas funcionales clave de este proyecto
+
+* Usar funciones puras siempre que sea posible, apoyándose en herramientas como `map`, `fold`, `iter`, funciones anónimas y constantes.
+
+* No apoyarse en estilo imperativo por costumbre.
+
+* **Nunca** escribir `;;` en los archivos del proyecto: `;;` solo sirve para terminar una expresión en el intérprete interactivo (*toplevel*).
+
+---
+
+## 🛠️ 2. Compilación y herramientas: `ocamlc`, `ocamlopt` y `OPAM`
+
+En OCaml existen dos compiladores principales para transformar nuestro código (`.ml`) en programas ejecutables:
+
+| Herramienta | ¿Qué hace? | Analogía cotidiana | 
+| ----- | ----- | ----- | 
+| **`ocamlc`** | Compila a **bytecode**, un formato intermedio rápido de compilar y portable. | Traducir un manual a un idioma universal que lee un intérprete especial. | 
+| **`ocamlopt`** | Compila a **código máquina nativo**, optimizado para la CPU del equipo; ideal para rendimiento. | Fabricar una herramienta a medida directamente para el taller donde va a trabajar. | 
+| **`OPAM`** | Gestor de paquetes y entornos de OCaml; instala librerías y dependencias automáticamente. | El encargado de compras que trae las herramientas exactas que necesita el taller antes de empezar. | 
+
+El `Makefile` del proyecto se encarga de compilar con `ocamlc` y `ocamlopt` y de comprobar/instalar las dependencias necesarias mediante `OPAM` para que nadie tenga que configurar nada a mano antes de evaluar.
+
+### ⚙️ ¿Cómo funciona el `Makefile` del proyecto?
+
+* **Orden de módulos:** en OCaml, un archivo que usa otro debe compilarse después de él. Por eso `MODULES := types tape machine parser formatter main` sigue exactamente la cadena de dependencias.
+
+* **Comprobación automática de `OPAM`:** antes de compilar, `check-deps` verifica con `ocamlfind query` si `yojson` está instalado y, si falta, ejecuta `opam install -y yojson`.
+
+* **Doble objetivo:** `make` genera tanto `ft_turing.native` (con `ocamlopt -O2`) como `ft_turing.byte` (con `ocamlc -g`) y copia el binario nativo a `./ft_turing`.
+
+---
+
+## 🧩 3. Cómo leer los bloques de construcción básicos de OCaml
+
+### 3.1. Valores y funciones (`let`)
+
+En OCaml, `let` define un nombre asociado a un valor o a una función. A diferencia de una variable reasignable clásica, un valor ligado con `let` es inmutable por defecto.
+
+```ocaml
+(* Definimos una constante con el simbolo de cinta vacia por defecto *)
+let default_blank = '_'
+
+(* Definimos una funcion pura que suma 1 a un numero entero *)
+let next_step current_step = current_step + 1
+```
+
+### 3.2. Tipos algebraicos de datos (ADT): menús cerrados sin ambigüedad
+
+Imagina un **semáforo** o un **botón de ascensor**: solo puede estar en ciertos estados concretos. En OCaml podemos definir tipos propios donde cada caso es explícito y el compilador nos avisa si olvidamos tratar alguno.
+
+```ocaml
+(* Direccion de movimiento del cabezal: solo puede ser izquierda o derecha *)
+type direction =
+  | Left
+  | Right
+```
+
+### 3.3. *Pattern matching* (`match ... with`): comprobar todos los casos
+
+El *pattern matching* es como un interruptor inteligente que examina el valor de un dato y ejecuta la rama correspondiente, obligándonos a contemplar todas las posibilidades.
+
+```ocaml
+(* Convierte una direccion en un texto legible para mostrarla al usuario *)
+let direction_to_string dir =
+  match dir with
+  | Left -> "LEFT"
+  | Right -> "RIGHT"
+```
+
+### 3.4. `option` y `result`: adiós a los *crashes* silenciosos
+
+En muchos lenguajes, cuando algo falla (no existe un archivo, falta una transición, la entrada está vacía), se lanza una excepción sin avisar o se devuelve un valor ambiguo. En OCaml usamos tipos explícitos:
+
+* **`'a option`**: o hay un valor (`Some x`) o no hay nada (`None`).
+
+* **`('a, 'b) result`**: o todo salió bien (`Ok valor`) o hubo un error controlado (`Error motivo`).
+
+> 💡 **¿Por qué importa tanto en `ft_turing`?** Porque el programa **nunca debe crashear** ante entradas inválidas, JSON corruptos o máquinas bloqueadas: cada caso dudoso se expresa de forma visible en el tipo de retorno.
+
+---
+
+## 📜 4. Listas y `match` sobre listas (`[]` y `x :: xs`)
+
+En OCaml, una lista (`'a list`) es una secuencia de elementos del mismo tipo construida de forma recursiva a partir de dos únicas formas:
+
+* **`[]`** (la lista vacía): no tiene ningún elemento.
+
+* **`x :: xs`** (se lee *"x cons xs"*): tiene un primer elemento **`x`** (la cabeza) seguido del resto de la lista **`xs`** (la cola, que también es una lista, y puede estar vacía o tener más elementos).
+
+### 🚂 Ejemplo cotidiano: un tren con vagones
+
+Imagina un tren donde el primer vagón es `x` y todo lo que va enganchado detrás es `xs`. Si el tren no tiene vagones, es `[]`.
+
+Cuando usamos `match` sobre una lista:
+
+```ocaml
+let describe_list items =
+  match items with
+  | [] -> "La lista esta vacia"
+  | head :: tail ->
+      "El primer elemento es '" ^ head ^ "' y quedan "
+      ^ string_of_int (List.length tail)
+      ^ " elementos detras"
+```
+
+* Si `items` es `[]`, entra en la primera rama.
+
+* Si `items` tiene al menos un elemento, OCaml divide automáticamente el primer elemento en `head` y el resto en `tail`.
+
+---
+
+## 🎞️ 5. Cómo funciona la cinta infinita con dos listas (`left` invertida y `right`)
+
+Una Máquina de Turing tiene una cinta que se extiende sin límite hacia la izquierda y hacia la derecha, con un cabezal mirando una casilla concreta. En un lenguaje funcional, una lista normal se accede muy rápido por su primer elemento (`x :: xs`), pero ir hasta el final de una lista larga cada vez que nos movemos sería lento.
+
+Por eso representamos la cinta como:
+
+```ocaml
+type tape = {
+  left : char list;
+  head : char;
+  right : char list;
+}
+```
+
+### 🔍 ¿Cómo se colocan los elementos en `left` y `right`?
+
+Supón que en la cinta real tenemos esta secuencia de izquierda a derecha:
+
+`[ 'a' ] [ 'b' ] [ <c> ] [ 'd' ] [ 'e' ]`
+
+donde **`<c>`** es la casilla bajo el cabezal (`head = 'c'`):
+
+* A la **derecha** del cabezal (`right`), el orden natural ya es `'d' :: 'e' :: []`: el primer elemento de `right` es `'d'`, que es la casilla inmediatamente vecina a la derecha.
+
+* A la **izquierda** del cabezal (`left`), guardamos los elementos **invertidos**: `'b' :: 'a' :: []`. ¿Por qué? Porque la casilla **inmediatamente pegada al cabezal por la izquierda** es `'b'`, y al ponerla en la cabeza de `left`, leerla o quitarla al movernos a `Left` es instantáneo (`O(1)`).
+
+### ↔️ ¿Qué ocurre al mover el cabezal (`move_head`)?
+
+1. **Mover a `RIGHT`:**
+
+   * El carácter actual `head` se guarda delante de `left` (`t.head :: t.left`), porque ahora queda a la izquierda del cabezal.
+
+   * Si `t.right` tiene `next_char :: rest_right`, `next_char` pasa a ser el nuevo `head` y `rest_right` queda como `t.right`.
+
+   * Si `t.right` está vacía (`[]`), significa que hemos llegado a una zona nunca antes explorada a la derecha: colocamos `blank` como nuevo `head` y dejamos `right = []`.
+
+2. **Mover a `LEFT`:**
+
+   * El carácter actual `head` se guarda delante de `right` (`t.head :: t.right`), porque ahora queda a la derecha del cabezal.
+
+   * Si `t.left` tiene `prev_char :: rest_left`, `prev_char` pasa a ser el nuevo `head` y `rest_left` queda como `t.left`.
+
+   * Si `t.left` está vacía (`[]`), hemos llegado a un extremo izquierdo nuevo: colocamos `blank` como nuevo `head` y dejamos `left = []`.
+
+### 🌟 ¿Por qué usar esta estructura?
+
+* **Inmutabilidad y simplicidad:** cada movimiento construye un nuevo registro `tape` sin mutaciones ni punteros frágiles.
+
+* **Eficiencia en los desplazamientos locales:** moverse un paso a la izquierda o a la derecha toma el primer elemento de `left` o `right` en tiempo constante.
+
+* **Cinta infinita real a efectos del cálculo:** nunca hay un límite artificial de tamaño; al pisar un extremo vacío aparece `blank` automáticamente.
+
+* **Visualización fiel (`tape_to_string`):** para mostrar la cinta en pantalla en orden natural de izquierda a derecha, basta invertir `t.left` con `List.rev` (`'a' :: 'b' :: []`), concatenar la parte izquierda, poner `<head>` y añadir la parte derecha.
+
+---
+
+## 🔎 6. Buscar y comprobar en listas sin bucles: `List.exists` y `List.find_opt`
+
+Cuando trabajamos con listas en OCaml, en vez de escribir bucles `for` o `while` con una variable booleana o un puntero que cambia, usamos funciones de orden superior de `List` que reciben una **función anónima** (`fun elemento -> ...`).
+
+### ✔️ `List.exists`: ¿cumple algún elemento la condición?
+
+Piensa en preguntar en una sala: *«¿Hay alguien aquí que se llame "HALT"?»*. Basta con que **al menos un** elemento cumpla la condición para que `List.exists` devuelva `true` (y `false` si ninguno cumple).
+
+```ocaml
+(* Comprueba si `state` aparece dentro de la lista `machine.finals` *)
+let is_final_state machine state =
+  List.exists (fun final_st -> final_st = state) machine.finals
+```
+
+### 🎯 `List.find_opt`: dame el primero que encaje (si existe)
+
+Piensa en buscar en una libreta de reglas la primera ficha que coincida con lo que necesitas, sabiendo que **puede no existir**. `List.find_opt` devuelve:
+
+* `Some coincidencia` si encuentra un elemento que cumple el predicado.
+
+* `None` si recorre toda la lista y no encuentra ninguno.
+
+```ocaml
+(* Busca la primera regla cuya casilla `read` coincida con `symbol` *)
+let find_transition machine state symbol =
+  let rules = find_state_rules machine state in
+  List.find_opt (fun rule -> rule.read = symbol) rules
+```
+
+> 💡 **¿Por qué `List.find_opt` y no `List.find`?** Porque `List.find` lanza una excepción `Not_found` si no encuentra nada, mientras que `List.find_opt` devuelve `None` de forma segura para que podamos tratar la falta de regla como un bloqueo controlado (`StepBlocked`).
+
+---
+
+## 🔁 7. Recursión funcional y acumulador: cómo avanza `run_simulation`
+
+En programación funcional, el equivalente natural a repetir una acción hasta llegar a una condición de parada es la **recursión**: una función que se llama a sí misma pasando el **nuevo estado** como argumento.
+
+En `src/machine.ml`, `run_simulation` define una función interna `loop acc current_cfg`:
+
+* **`current_cfg`** es la configuración en la que está la máquina en este instante.
+
+* **`acc`** (el **acumulador**) va guardando las configuraciones ya visitadas a medida que avanzamos.
+
+### 🗂️ Analogía cotidiana: ir apilando fotos sobre la mesa
+
+Imagina que en cada paso haces una foto de la cinta y del estado y la pones **arriba de un montón (`acc`)**:
+
+1. Si `step_once` devuelve **`StepContinue next_cfg`**: colocas `current_cfg` encima de `acc` (`current_cfg :: acc`) y llamas a `loop (current_cfg :: acc) next_cfg`.
+
+2. Si `step_once` devuelve **`StepHalted final_cfg`**: pones `final_cfg` arriba del montón y, como fuimos apilando del primero al último, al darle la vuelta con **`List.rev (final_cfg :: acc)`** recuperamos la historia en orden cronológico del paso `0` hasta el final.
+
+3. Si `step_once` devuelve **`StepBlocked { configuration = blocked_cfg; reason }`**: devolvemos `Error (ExecutionError ...)` con el motivo y el paso exacto donde se atascó la máquina, sin *crashes* ni bucles infinitos silenciosos por falta de regla.
+
+---
+
+## 🧺 8. Plegar listas con `List.fold_left` y encadenar fallos con `Result.bind`
+
+En `src/parser.ml` validamos listas (símbolos del alfabeto, estados, transiciones, caracteres del *input*) y encadenamos pasos que pueden fallar sin usar bucles imperativos ni `match` infinitos.
+
+### 🧮 `List.fold_left`: resumir o validar una lista paso a paso
+
+Piensa en ir pasando lista en lista una **carpeta de control (`acc`)** que empieza en un valor inicial (`Ok []` o `Ok ()`). Por cada elemento de la lista, la función revisa el elemento y devuelve la carpeta actualizada (o `Error ...` si algo falla).
+
+```ocaml
+(* Ejemplo conceptual: valida cada caracter de entrada sin usar bucles *)
+let folded = List.fold_left check_char (Ok ()) chars
+```
+
+Si un elemento produce `Error msg`, las siguientes vueltas ven `Error msg` y lo conservan tal cual sin romper nada.
+
+### 🔗 `Result.bind` y `Result.map`: tuberías de pasos que pueden fallar
+
+Imagina una cadena de montaje con estaciones de control:
+
+* Leer el archivo puede fallar (`IoError`).
+
+* Parsear el JSON puede fallar (`ParseError`).
+
+* Validar la máquina puede fallar (`ValidationError`).
+
+* Validar el `input` puede fallar (`ValidationError`).
+
+Con **`Result.bind`**, si el paso anterior dio `Ok valor`, pasamos `valor` a la siguiente función; si dio `Error err`, saltamos directamente al final con ese `Error err`. Y **`Result.map`** transforma el valor final cuando todo ha salido `Ok`.
+
+### 🛡️ `try ... with` en la frontera con el sistema externo
+
+Cuando interactuamos con el sistema de archivos (`open_in_bin`, `really_input_string`) o con librerías externas (`Yojson.Basic.from_string`), pueden lanzarse excepciones del sistema. En `src/parser.ml` las capturamos con `try ... with` en el borde mismo de la entrada/salida y las convertimos en `Error (IoError ...)` o `Error (ParseError ...)` para que el resto del programa trabaje siempre con `result` y nunca crashee.
+
+---
+
+## 🎨 9. Transformar listas para formatear y aislar la frontera de E/S (`formatter.ml` y `main.ml`)
+
+Al formatear la máquina y su traza (`src/formatter.ml`) y conectar la CLI (`src/main.ml`), aplicamos dos ideas muy prácticas de la programación funcional:
+
+### 🔄 `List.map` y `List.concat_map` para construir salidas limpias
+
+* **`List.map f lista`** aplica la función `f` a cada elemento de `lista` y devuelve una nueva lista del mismo tamaño con los resultados.
+
+* **`List.concat_map f lista`** es como hacer `List.map` cuando `f` devuelve una lista en cada paso, y luego **aplanar** todas esas listas en una sola lista continua (ideal cuando cada estado tiene varias transiciones y queremos una lista plana de líneas).
+
+### 🚧 Núcleo puro vs. frontera con el exterior
+
+* **`parse_cli_args` y `execute_action`** son funciones puras en su lógica de decisión: reciben datos y devuelven un `result` (`Ok texto` o `Error app_error`) sin depender de imprimir en pantalla ni salir del proceso.
+
+* **`run_app` y el punto de entrada `let () = ...`** están en la frontera externa: reciben `Sys.argv`, llaman a la lógica pura, imprimen en `stdout` o `stderr` y devuelven `0` o `1` a `exit`. Así es más fácil probar, razonar y explicar cada pieza.
+
+---
+
+## 🧬 10. Cómo el simulador permanece 100 % genérico ante cualquier `.json`
+
+Uno de los pilares de diseño de `ft_turing` es que **el código OCaml no contiene ni una sola regla programada a mano para sumar, detectar palíndromos o contar ceros**:
+
+* Todo el conocimiento de cada problema vive exclusivamente en los ficheros `.json` de `machines/` (ver **[`json.md`](./json.md)**).
+* El motor en `src/` (`parser.ml`, `tape.ml`, `machine.ml`) solo sabe interpretar el alfabeto, el símbolo `blank`, los estados y las transiciones declaradas en el JSON.
+* Por eso la 5.ª máquina (`machines/universal_unary_add.json`) puede simular a `unary_add` leyendo su descripción codificada directamente desde la cinta sin cambiar ni una línea del programa OCaml.
+
+---
+
+## 📝 11. Convención de comentarios en el código de `ft_turing`
+
+Para que cualquier persona pueda leer el código sin perderse:
+
+1. **Cada función** lleva un comentario inicial que explica **qué hace**, **cómo lo hace**, **por qué se ha diseñado así** y **para qué sirve** dentro del proyecto.
+
+2. **Las líneas clave** llevan comentarios breves en español explicando el paso concreto que se realiza.
+
+3. **Nada de `;;`** en los archivos `.ml` o `.mli`.
+
+---
+
+## 🗺️ 12. Índice de módulos acumulados
+
+* **`src/types.ml`** *(completado)*: define los tipos fundamentales del modelo de Máquina de Turing, el estado de la cinta, el resultado de cada paso y los tipos de error.
+
+* **`src/tape.ml`** *(completado)*: implementa la creación, lectura, escritura, movimiento de cabezal y formateo visible de la cinta infinita (`<x>`).
+
+* **`src/machine.ml`** *(completado)*: implementa la comprobación de estados finales, búsqueda de transiciones, ejecución de un paso (`step_once`) y simulación recursiva completa (`run_simulation`) con detección de bloqueos.
+
+* **`src/parser.ml`** *(completado)*: implementa lectura segura de archivos, parseo JSON sin *crashes*, validación sintáctica y semántica de la máquina y validación de la cadena de entrada.
+
+* **`src/formatter.ml`** *(completado)*: formatea la cabecera de la máquina, las transiciones, la traza paso a paso de cinta y cabezal, el mensaje de uso y la escritura segura a archivo.
+
+* **`src/main.ml`** *(completado)*: analiza argumentos de línea de comandos, ejecuta la simulación de forma controlada y gestiona salidas y códigos de retorno.
+
+* **`Makefile`** *(completado)*: compila con `ocamlc` y `ocamlopt` y verifica/instala dependencias vía `OPAM`.
+
+* **`machines/*.json`** *(completados)*: las 5 descripciones JSON requeridas (`unary_add.json`, `palindrome.json`, `0n1n.json`, `0_2n.json`, `universal_unary_add.json`).

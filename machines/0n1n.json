@@ -1,0 +1,47 @@
+{
+  "name": "0n1n",
+  "alphabet": [ "0", "1", "X", "Y", "y", "n", "." ],
+  "blank": ".",
+  "states": [
+    "find_zero",
+    "find_one",
+    "return_to_zero",
+    "verify_no_extra_ones",
+    "fail_go_end",
+    "HALT"
+  ],
+  "initial": "find_zero",
+  "finals": [ "HALT" ],
+  "transitions": {
+    "find_zero": [
+      { "read": "0", "to_state": "find_one", "write": "X", "action": "RIGHT" },
+      { "read": "Y", "to_state": "verify_no_extra_ones", "write": "Y", "action": "RIGHT" },
+      { "read": "1", "to_state": "fail_go_end", "write": "1", "action": "RIGHT" },
+      { "read": ".", "to_state": "HALT", "write": "y", "action": "RIGHT" }
+    ],
+    "find_one": [
+      { "read": "0", "to_state": "find_one", "write": "0", "action": "RIGHT" },
+      { "read": "Y", "to_state": "find_one", "write": "Y", "action": "RIGHT" },
+      { "read": "1", "to_state": "return_to_zero", "write": "Y", "action": "LEFT" },
+      { "read": ".", "to_state": "HALT", "write": "n", "action": "RIGHT" }
+    ],
+    "return_to_zero": [
+      { "read": "0", "to_state": "return_to_zero", "write": "0", "action": "LEFT" },
+      { "read": "Y", "to_state": "return_to_zero", "write": "Y", "action": "LEFT" },
+      { "read": "X", "to_state": "find_zero", "write": "X", "action": "RIGHT" }
+    ],
+    "verify_no_extra_ones": [
+      { "read": "Y", "to_state": "verify_no_extra_ones", "write": "Y", "action": "RIGHT" },
+      { "read": "0", "to_state": "fail_go_end", "write": "0", "action": "RIGHT" },
+      { "read": "1", "to_state": "fail_go_end", "write": "1", "action": "RIGHT" },
+      { "read": ".", "to_state": "HALT", "write": "y", "action": "RIGHT" }
+    ],
+    "fail_go_end": [
+      { "read": "0", "to_state": "fail_go_end", "write": "0", "action": "RIGHT" },
+      { "read": "1", "to_state": "fail_go_end", "write": "1", "action": "RIGHT" },
+      { "read": "X", "to_state": "fail_go_end", "write": "X", "action": "RIGHT" },
+      { "read": "Y", "to_state": "fail_go_end", "write": "Y", "action": "RIGHT" },
+      { "read": ".", "to_state": "HALT", "write": "n", "action": "RIGHT" }
+    ]
+  }
+}

@@ -9,18 +9,22 @@
 #     (como `opam`, `ocamlc`, `ocamlopt`, `ocamlfind` o el paquete `yojson`)
 #     e instalarlas vía OPAM sin exigir instalaciones manuales previas al
 #     evaluador.
+#   - Compilar y ejecutar la batería de pruebas en `tests/run_tests.ml`.
 # ==============================================================================
 
 NAME        := ft_turing
 BYTE_BIN    := $(NAME).byte
 NATIVE_BIN  := $(NAME).native
+TEST_BIN    := tests/run_tests
 
 SRC_DIR     := src
 BUILD_DIR   := _build
+TEST_SRC    := tests/run_tests.ml
 
 # Orden estricto de compilación según dependencias entre módulos
-MODULES     := types tape machine complexity formatter main
+MODULES     := types tape machine complexity parser formatter main
 ML_FILES    := $(addprefix $(SRC_DIR)/, $(addsuffix .ml, $(MODULES)))
+TEST_CMX    := $(addprefix $(BUILD_DIR)/, types.cmx tape.cmx machine.cmx complexity.cmx parser.cmx formatter.cmx)
 
 OCAMLC      := ocamlc
 OCAMLOPT    := ocamlopt
@@ -34,7 +38,7 @@ space       := $(empty) $(empty)
 comma       := ,
 FINDLIB_PKG := $(subst $(space),$(comma),$(strip $(OPAM_PKGS)))
 
-.PHONY: all deps check-deps byte native clean fclean re help
+.PHONY: all deps check-deps byte native test clean fclean re help
 
 all: deps native byte
 	@cp -f $(NATIVE_BIN) $(NAME)
@@ -73,6 +77,14 @@ native: deps $(BUILD_DIR)
 		-I $(BUILD_DIR) -output-dir $(BUILD_DIR) \
 		-o $(NATIVE_BIN) $(ML_FILES)
 
+# Compila y ejecuta la batería de pruebas unitarias y de integración
+test: native $(TEST_SRC)
+	@eval $$($(OPAM) env) && \
+	$(OCAMLOPT) -O2 -package $(FINDLIB_PKG) -linkpkg \
+		-I $(BUILD_DIR) -I $(SRC_DIR) \
+		$(TEST_CMX) $(TEST_SRC) -o $(TEST_BIN) && \
+	./$(TEST_BIN)
+
 $(BUILD_DIR):
 	@mkdir -p $(BUILD_DIR)
 
@@ -80,7 +92,7 @@ clean:
 	@rm -rf $(BUILD_DIR)
 
 fclean: clean
-	@rm -f $(NAME) $(BYTE_BIN) $(NATIVE_BIN)
+	@rm -f $(NAME) $(BYTE_BIN) $(NATIVE_BIN) $(TEST_BIN)
 
 re: fclean all
 
@@ -90,6 +102,7 @@ help:
 	@echo "  make deps       : comprueba e instala dependencias necesarias vía OPAM"
 	@echo "  make native     : compila el ejecutable nativo con ocamlopt"
 	@echo "  make byte       : compila el ejecutable bytecode con ocamlc"
+	@echo "  make test       : compila y ejecuta la batería de pruebas en tests/run_tests.ml"
 	@echo "  make clean      : elimina archivos temporales de compilación"
 	@echo "  make fclean     : elimina temporales y binarios generados"
 	@echo "  make re         : recompilación completa desde cero"

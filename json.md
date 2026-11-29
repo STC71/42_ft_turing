@@ -44,8 +44,9 @@ Todos los archivos de `machines/` siguen exactamente la misma plantilla con **7 
 
 Cada regla tiene 4 piezas:
 
-```json
+```
 { "read": "1", "to_state": "scan_left_ones", "write": "1", "action": "RIGHT" }
+
 ```
 
 Léelo como una frase en español:
@@ -193,14 +194,16 @@ Alan Turing demostró que una Máquina de Turing puede recibir **en su propia ci
 
 Dividimos la cinta de entrada en **dos zonas separadas por `#`**:
 
-```text
+```
 <DESCRIPCION_DE_LA_MAQUINA_SIMULADA>#<CINTA_DE_ENTRADA_SIMULADA>
+
 ```
 
 Ejemplo completo de entrada para simular `111+11=`:
 
-```text
+```
 A:1.+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>E.L;E1>H.L#111+11=
+
 ```
 
 | Segmento codificado | Significado | 
@@ -222,8 +225,15 @@ A:1.+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>E.L;E1>H.L#111+11=
 
 * **Complejidad temporal teórica:** $O(n)$ (recorre la cabecera codificada y la suma unaria en una sola pasada lineal).
 
+## 🧪 4. Cómo se prueban estos JSON en `tests/run_tests.ml` y `make test`
+
+Ejecutando **`make test`** (que compila y lanza `tests/run_tests.ml`), se verifica automáticamente:
+* Que las 5 máquinas de `machines/` se cargan, validan y producen la cinta final esperada (`1111<1>`, `XYYX<y>`, `XXXYYY<y>`, `0000<y>`, etc.).
+* Que las entradas inválidas para una máquina (como `"111="` en `unary_add.json`) activan la detección de bloqueo (`ExecutionError`) sin crashear.
+* Que archivos vacíos, JSON mal formados o entradas con caracteres prohibidos son rechazados de forma limpia.
+
 ## 🔗 Siguientes Lecturas
 
-* 🏠 [**`README.md`**](./README.md)**:** comandos de ejecución, arquitectura general, módulo de complejidad y contexto histórico.
+* 🏠 [**`README.md`**](./README.md)**:** comandos de ejecución, arquitectura general, módulo de complejidad, pruebas y contexto histórico.
 
-* 🐫 [**`Ocaml.md`**](./Ocaml.md)**:** cómo lee, valida, ejecuta y analiza la complejidad nuestro código OCaml sin mutaciones ni *crashes*.
+* 🐫 [**`Ocaml.md`**](./Ocaml.md)**:** cómo lee, valida, ejecuta, prueba y analiza la complejidad nuestro código OCaml sin mutaciones ni *crashes*.

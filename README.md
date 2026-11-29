@@ -100,6 +100,9 @@ make
 
 # Ejecuta una máquina mostrando además el informe de complejidad temporal (Bonus)
 ./ft_turing --complexity machines/0_2n.json "0000"
+
+# Compila y ejecuta directamente la batería de pruebas mediante el Makefile
+make test
 ```
 
 ---
@@ -125,27 +128,36 @@ El módulo `src/complexity.ml`, integrado directamente en `src/formatter.ml` y `
 
 ---
 
+## 🧪 Batería de Pruebas (`tests/run_tests.ml` y `make test`)
+
+La suite en `tests/run_tests.ml` (ejecutable cómodamente con **`make test`**) comprueba de forma funcional y sin *crashes*:
+* **Validaciones de archivos, JSON y `input`:** rutas inexistentes, archivos vacíos, JSON mal formados, símbolos de longitud distinta de 1, `blank` en la entrada o símbolos fuera del alfabeto.
+* **Simulación y bloqueo de las 5 máquinas:** cintas finales esperadas en `unary_add`, `palindrome`, `0n1n`, `0_2n` y `universal_unary_add`, así como detección de bloqueo (`ExecutionError`) en entradas inválidas.
+* **Complejidad y CLI:** cálculo de muestras y estimación asintótica en `Complexity`, más soporte de `--help` y `--complexity`.
+
+---
+
 ## 🗂️ Estructura del Repositorio
 
 ```text
 ft_turing/
-├── Makefile          # Compilación (ocamlc / ocamlopt) y gestión automática con OPAM
+├── Makefile          # Compilación (ocamlc / ocamlopt), OPAM automático y regla `make test`
 ├── README.md         # Documentación general del proyecto
 ├── Ocaml.md          # Guía didáctica de OCaml desde cero para este proyecto
 ├── json.md           # Guía visual y práctica de JSON y de las 5 máquinas de Turing
 ├── src/              # Código fuente funcional en OCaml (types.ml, tape.ml, machine.ml, complexity.ml, parser.ml, formatter.ml, main.ml)
 ├── machines/         # Descripciones JSON de las 5 máquinas y casos de prueba
-└── tests/            # Batería de pruebas de validación, simulación, bloqueo y complejidad
+└── tests/            # Batería de pruebas de validación, simulación, bloqueo y complejidad (run_tests.ml)
 ```
 
 ---
 
 ## 🚧 Estado Actual del Avance
 
-* **`src/types.ml`**, **`src/tape.ml`**, **`src/machine.ml`**, **`src/complexity.ml`**, **`src/parser.ml`**, **`src/formatter.ml`**, **`src/main.ml`** y **`Makefile`** *(completados e integrados con `--complexity`)*.
+* **`src/types.ml`**, **`src/tape.ml`**, **`src/machine.ml`**, **`src/complexity.ml`**, **`src/parser.ml`**, **`src/formatter.ml`**, **`src/main.ml`** y **`Makefile`** *(completados e integrados con `parser`, `--complexity` y `make test`)*.
 * **`machines/unary_add.json`**, **`machines/palindrome.json`**, **`machines/0n1n.json`**, **`machines/0_2n.json`** y **`machines/universal_unary_add.json`** *(completados)*.
-* **`Ocaml.md`**, **`json.md`** y **`README.md`** *(actualizados y enlazados entre sí)*.
-* **Siguiente paso:** crear la batería de pruebas automatizadas en `tests/` para verificar todas las máquinas, casos de bloqueo, errores de validación y complejidad temporal.
+* **`tests/run_tests.ml`** *(completado: cubre validaciones, las 5 máquinas, bloqueos, complejidad y opciones CLI)*.
+* **`Ocaml.md`**, **`json.md`** y **`README.md`** *(ampliados y enlazados entre sí al finalizar todas las implementaciones)*.
 
 ---
 

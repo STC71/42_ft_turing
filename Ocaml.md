@@ -45,9 +45,9 @@ El `Makefile` del proyecto se encarga de compilar con `ocamlc` y `ocamlopt` y de
 
 ### ⚙️ ¿Cómo funciona el `Makefile` del proyecto?
 
-* **Orden de módulos:** en OCaml, un archivo que usa otro debe compilarse después de él. Por eso `MODULES := types tape machine complexity parser formatter main` sigue exactamente la cadena de dependencias.
+* **Orden de módulos:** en OCaml, un archivo que usa otro debe compilarse después de él. Por eso `MODULES := types tape machine complexity parser formatter main` incluye explícitamente `parser` antes de `formatter` y `main`, respetando toda la cadena de dependencias.
 * **Comprobación automática de `OPAM`:** antes de compilar, `check-deps` verifica con `ocamlfind query` si `yojson` está instalado y, si falta, ejecuta `opam install -y yojson`.
-* **Doble objetivo:** `make` genera tanto `ft_turing.native` (con `ocamlopt -O2`) como `ft_turing.byte` (con `ocamlc -g`) y copia el binario nativo a `./ft_turing`.
+* **Doble objetivo y pruebas:** `make` genera tanto `ft_turing.native` (con `ocamlopt -O2`) como `ft_turing.byte` (con `ocamlc -g`) y copia el binario nativo a `./ft_turing`, mientras que `make test` compila y ejecuta `tests/run_tests.ml` y `make fclean` limpia también `tests/run_tests`.
 
 ---
 
@@ -316,7 +316,17 @@ Cuando `parse_cli_args` detecta `--complexity`, `execute_action` llama a `simula
 
 ---
 
-## 📝 12. Convención de comentarios en el código de `ft_turing`
+## 🧪 12. Escribir pruebas funcionales limpias en OCaml (`tests/run_tests.ml` y `make test`)
+
+Para probar el proyecto sin depender de herramientas externas pesadas ni variables mutables, en `tests/run_tests.ml` (invocado automáticamente por la regla `make test` del `Makefile`) aplicamos los mismos principios funcionales del núcleo:
+
+* **Funciones de aserción que devuelven `result` (`(unit, string) result`):** cada grupo de pruebas (`test_validation_errors`, `test_machines_and_blocking`, `test_complexity_and_cli`) devuelve `Ok ()` o `Error mensaje`, encadenándose con `Result.bind`.
+* **Archivos temporales limpios (`Filename.temp_file` + `Sys.remove`):** nos permiten probar archivos vacíos, JSON rotos o reglas inválidas en disco y borrarlos al terminar.
+* **Salida explícita en `stdout` / `stderr` y código de retorno (`exit 0` / `exit 1`):** facilita comprobar con `make test` o en scripts automatizados si toda la batería pasó o qué prueba falló.
+
+---
+
+## 📝 13. Convención de comentarios en el código de `ft_turing`
 
 Para que cualquier persona pueda leer el código sin perderse:
 
@@ -326,7 +336,7 @@ Para que cualquier persona pueda leer el código sin perderse:
 
 ---
 
-## 🗺️ 13. Índice de módulos acumulados
+## 🗺️ 14. Índice de módulos acumulados
 
 * **`src/types.ml`** *(completado)*: define los tipos fundamentales del modelo de Máquina de Turing, el estado de la cinta, el resultado de cada paso y los tipos de error.
 * **`src/tape.ml`** *(completado)*: implementa la creación, lectura, escritura, movimiento de cabezal y formateo visible de la cinta infinita (`<x>`).
@@ -335,5 +345,6 @@ Para que cualquier persona pueda leer el código sin perderse:
 * **`src/parser.ml`** *(completado)*: implementa lectura segura de archivos, parseo JSON sin *crashes*, validación sintáctica y semántica de la máquina y validación de la cadena de entrada.
 * **`src/formatter.ml`** *(completado)*: formatea la cabecera de la máquina, las transiciones, la traza paso a paso de cinta y cabezal, el informe de complejidad combinado, el mensaje de uso y la escritura segura a archivo.
 * **`src/main.ml`** *(completado)*: analiza argumentos de línea de comandos (`-h`, `--help`, `--complexity`), ejecuta la simulación de forma controlada y gestiona salidas y códigos de retorno.
-* **`Makefile`** *(completado)*: compila con `ocamlc` y `ocamlopt` y verifica/instala dependencias vía `OPAM`.
+* **`Makefile`** *(completado)*: compila con `ocamlc` y `ocamlopt`, incluye `parser` en el orden de módulos, verifica/instala dependencias vía `OPAM` y expone `make test`.
 * **`machines/*.json`** *(completados)*: las 5 descripciones JSON requeridas (`unary_add.json`, `palindrome.json`, `0n1n.json`, `0_2n.json`, `universal_unary_add.json`).
+* **`tests/run_tests.ml`** *(completado)*: batería de pruebas automatizadas en OCaml funcional para validaciones, las 5 máquinas, bloqueos, complejidad y CLI.

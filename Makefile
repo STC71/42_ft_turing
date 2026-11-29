@@ -19,7 +19,7 @@ SRC_DIR     := src
 BUILD_DIR   := _build
 
 # Orden estricto de compilación según dependencias entre módulos
-MODULES     := types tape machine formatter main
+MODULES     := types tape machine complexity formatter main
 ML_FILES    := $(addprefix $(SRC_DIR)/, $(addsuffix .ml, $(MODULES)))
 
 OCAMLC      := ocamlc
@@ -29,7 +29,6 @@ OPAM        := opam
 
 # Paquetes OPAM requeridos por el proyecto
 OPAM_PKGS   := yojson
-PKGS_CSV    := $(subst $(space),$(comma),$(strip $(OPAM_PKGS)))
 empty       :=
 space       := $(empty) $(empty)
 comma       := ,

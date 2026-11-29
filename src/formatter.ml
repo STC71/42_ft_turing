@@ -1,14 +1,16 @@
 open Types
 open Tape
 open Machine
+open Complexity
 
 (* ----------------------------------------------------------------------------
  * Funcion: usage_string
  * Que hace: Construye el mensaje de ayuda y uso del programa con el formato
- *   esperado para `-h` y `--help`.
+ *   esperado para `-h` y `--help`, incluyendo las opciones disponibles como
+ *   `--complexity`.
  * Como lo hace: Concatena cadenas constantes con saltos de linea describiendo
- *   la sintaxis `ft_turing [-h] jsonfile input` y los argumentos posicionales
- *   y opcionales.
+ *   la sintaxis `ft_turing [-h] [--complexity] jsonfile input` y los
+ *   argumentos posicionales y opcionales.
  * Por que esta hecha asi: Centralizar el texto de ayuda en una funcion pura
  *   evita duplicar cadenas y asegura que `-h` y `--help` muestren exactamente
  *   la misma informacion clara y consistente.
@@ -16,12 +18,13 @@ open Machine
  *   comandos o introduce un numero incorrecto de argumentos.
  * ---------------------------------------------------------------------------- *)
 let usage_string () : string =
-  "usage: ft_turing [-h] jsonfile input\n\n"
+  "usage: ft_turing [-h] [--complexity] jsonfile input\n\n"
   ^ "positional arguments:\n"
-  ^ "  jsonfile    json description of the machine\n"
-  ^ "  input       input of the machine\n\n"
+  ^ "  jsonfile      json description of the machine\n"
+  ^ "  input         input of the machine\n\n"
   ^ "optional arguments:\n"
-  ^ "  -h, --help  show this help message and exit"
+  ^ "  -h, --help    show this help message and exit\n"
+  ^ "  --complexity  compute and display time complexity report after execution"
 
 (* ----------------------------------------------------------------------------
  * Funcion: char_list_to_csv
@@ -76,9 +79,9 @@ let transition_to_string (from_state : string) (tr : transition) : string =
  * Que hace: Construye la cabecera descriptiva completa de una `turing_machine`
  *   incluyendo su nombre, alfabeto, blanco, estados, estado inicial, estados
  *   finales y todas sus transiciones.
- * Como lo hace: Usa `List.map` sobre `machine.transitions` y `entry.rules`
- *   para generar cada linea de transicion y `String.concat "\n"` para
- *   componer el bloque completo.
+ * Como lo hace: Usa `List.concat_map` y `List.map` sobre `machine.transitions`
+ *   y `entry.rules` para generar cada linea de transicion y `String.concat "\n"`
+ *   para componer el bloque completo.
  * Por que esta hecha asi: Separa el formateo de la definicion de la maquina
  *   del formateo de las configuraciones de la cinta, respetando el diseno
  *   modular y funcional.
@@ -95,7 +98,7 @@ let machine_header_to_string (machine : turing_machine) : string =
   let finals_line =
     "Finals: [ " ^ string_list_to_spaced machine.finals ^ " ]"
   in
-  (* Transformamos cada bloque de transiciones en una lista de lineas formateadas *)
+  (* Transformamos cada bloque de transiciones en una lista plana de lineas *)
   let transition_lines =
     List.concat_map
       (fun entry ->
@@ -103,7 +106,14 @@ let machine_header_to_string (machine : turing_machine) : string =
       machine.transitions
   in
   let header_parts =
-    [ machine.name; alpha_line; blank_line; states_line; initial_line; finals_line ]
+    [
+      machine.name;
+      alpha_line;
+      blank_line;
+      states_line;
+      initial_line;
+      finals_line;
+    ]
     @ transition_lines
   in
   String.concat "\n" header_parts
@@ -155,6 +165,27 @@ let simulation_trace_to_string (machine : turing_machine)
   let header = machine_header_to_string machine in
   let trace_lines = List.map (step_line_to_string machine) history in
   String.concat "\n" (header :: trace_lines)
+
+(* ----------------------------------------------------------------------------
+ * Funcion: simulation_with_complexity_to_string
+ * Que hace: Combina la traza completa de la simulacion con el informe de
+ *   complejidad temporal calculado para la maquina.
+ * Como lo hace: Genera la traza base con `simulation_trace_to_string`,
+ *   calcula el informe con `Complexity.analyze_machine_complexity machine`, lo
+ *   formatea con `Complexity.complexity_report_to_string` y une ambos bloques
+ *   separados por una linea en blanco.
+ * Por que esta hecha asi: Reutiliza las funciones puras de traza y
+ *   complejidad sin duplicar logica ni introducir mutaciones.
+ * Para que sirve: Mostrar el resultado completo de la ejecucion junto con el
+ *   analisis del bonus de complejidad temporal cuando se solicita
+ *   `--complexity`.
+ * ---------------------------------------------------------------------------- *)
+let simulation_with_complexity_to_string (machine : turing_machine)
+    (history : configuration list) : string =
+  let trace_text = simulation_trace_to_string machine history in
+  let report = analyze_machine_complexity machine in
+  let report_text = complexity_report_to_string report in
+  trace_text ^ "\n\n" ^ report_text
 
 (* ----------------------------------------------------------------------------
  * Funcion: write_output_to_file

@@ -6,25 +6,28 @@ open Formatter
 (* Tipo interno para representar la intencion de la linea de comandos tras
    analizar `Sys.argv` de forma pura y segura:
    - ShowHelp: se solicito `-h` o `--help`
-   - RunMachine: ejecutar el archivo JSON indicado con la cadena de entrada *)
+   - RunMachine: ejecutar el archivo JSON indicado con la cadena de entrada,
+     incluyendo o no el informe de complejidad temporal (`show_complexity`) *)
 type cli_action =
   | ShowHelp
   | RunMachine of {
       json_file : string;
       input : string;
+      show_complexity : bool;
     }
 
 (* ----------------------------------------------------------------------------
  * Funcion: parse_cli_args
  * Que hace: Analiza los argumentos pasados al programa (`argv_list`, excluyendo
- *   el nombre del ejecutable) y devuelve `Ok ShowHelp`, `Ok (RunMachine ...)`
+ *   el nombre del ejecutable) y devuelve `Ok ShowHelp`, `Ok (RunMachine ...)`,
  *   o `Error (UsageError ...)`.
- * Como lo hace: Aplica un `match` limpio sobre la lista de argumentos para
- *   reconocer `-h` o `--help` en cualquier posicion (cuando se pide ayuda) o
- *   validar exactamente dos argumentos posicionales `jsonfile` e `input`.
- * Por que esta hecha asi: Evita accesos peligrosos por indice sobre arrays y
- *   garantiza que cualquier llamada ambigua o incorrecta reciba un mensaje de
- *   uso claro sin provocar un crash.
+ * Como lo hace: Comprueba primero si aparece `-h` o `--help`; si no, separa
+ *   las banderas opcionales como `--complexity` del resto de argumentos
+ *   posicionales mediante `List.partition` y exige exactamente dos argumentos
+ *   posicionales (`jsonfile` e `input`).
+ * Por que esta hecha asi: Permite pasar `--complexity` de forma flexible
+ *   sin afectar la validacion estricta del numero de argumentos ni provocar
+ *   accesos fuera de rango o crashes.
  * Para que sirve: Interpretar la interfaz de linea de comandos de `ft_turing`.
  * ---------------------------------------------------------------------------- *)
 let parse_cli_args (args : string list) : (cli_action, app_error) result =
@@ -33,8 +36,14 @@ let parse_cli_args (args : string list) : (cli_action, app_error) result =
   in
   if has_help_flag then Ok ShowHelp
   else
-    match args with
-    | [ json_file; input ] -> Ok (RunMachine { json_file; input })
+    (* Separamos la opcion `--complexity` del resto de argumentos *)
+    let complexity_flags, positional_args =
+      List.partition (fun arg -> arg = "--complexity") args
+    in
+    let show_complexity = List.length complexity_flags > 0 in
+    match positional_args with
+    | [ json_file; input ] ->
+        Ok (RunMachine { json_file; input; show_complexity })
     | [] ->
         Error
           (UsageError
@@ -52,10 +61,11 @@ let parse_cli_args (args : string list) : (cli_action, app_error) result =
  * Funcion: execute_action
  * Que hace: Ejecuta una `cli_action` ya validada: muestra la ayuda si es
  *   `ShowHelp`, o carga el JSON, valida la entrada y simula la maquina si es
- *   `RunMachine`, devolviendo el texto final a imprimir o un `app_error`.
+ *   `RunMachine`, anadiendo el informe de complejidad temporal si se pidio
+ *   `--complexity`, y devolviendo el texto final o un `app_error`.
  * Como lo hace: Encadena `load_and_validate` y `run_simulation` con
- *   `Result.bind` y formatea el historial resultante con
- *   `Formatter.simulation_trace_to_string`.
+ *   `Result.bind` y formatea el historial con `simulation_trace_to_string` o
+ *   `simulation_with_complexity_to_string` segun `show_complexity`.
  * Por que esta hecha asi: Mantiene la logica de negocio separada de los
  *   efectos de entrada/salida (`print_endline`, `prerr_endline`, `exit`),
  *   haciendo el flujo facil de razonar y defender.
@@ -65,10 +75,13 @@ let parse_cli_args (args : string list) : (cli_action, app_error) result =
 let execute_action (action : cli_action) : (string, app_error) result =
   match action with
   | ShowHelp -> Ok (usage_string ())
-  | RunMachine { json_file; input } ->
+  | RunMachine { json_file; input; show_complexity } ->
       Result.bind (load_and_validate json_file input) (fun (machine, valid_in) ->
           Result.map
-            (fun history -> simulation_trace_to_string machine history)
+            (fun history ->
+              if show_complexity then
+                simulation_with_complexity_to_string machine history
+              else simulation_trace_to_string machine history)
             (run_simulation machine valid_in))
 
 (* ----------------------------------------------------------------------------

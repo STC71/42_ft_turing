@@ -73,10 +73,11 @@ Para que la implementación sea válida y supere con excelencia tanto la revisi�
 | **Paradigma** | Programación funcional estricta | Priorizar inmutabilidad, recursión, `map`, `fold`, `iter`, funciones anónimas y constantes; evitar lógica imperativa innecesaria. |
 | **Sintaxis OCaml** | Sin `;;` en código fuente | El token `;;` pertenece al intérprete interactivo y **nunca** debe aparecer en los archivos entregados. |
 | **Compilación y OPAM** | `Makefile` con `ocamlc` y `ocamlopt` | Debe compilar en bytecode y código nativo, detectar librerías/herramientas faltantes e instalarlas vía `OPAM` sin pedir pasos manuales previos al evaluador. |
-| **Interfaz CLI** | Soporte de `-h` y `--help` | Muestra la ayuda y el formato de uso esperado (`ft_turing [-h] jsonfile input`). |
+| **Interfaz CLI** | Soporte de `-h`, `--help` y `--complexity` | Muestra la ayuda (`ft_turing [-h] [--complexity] jsonfile input`) y permite activar el informe de complejidad temporal. |
 | **Validación JSON e input** | Cero *crashes* y rechazo seguro | Valida sintaxis y semántica del JSON y de la entrada; rechaza archivos inexistentes, vacíos, mal formados o inconsistentes con mensajes claros. |
 | **Reglas del alfabeto** | Caracteres de longitud 1 y `blank` | Cada símbolo del alfabeto tiene longitud exacta de `1`; el carácter `blank` pertenece al alfabeto y **nunca** puede formar parte de la entrada. |
 | **Ejecución y bloqueo** | Traza paso a paso y detección de bloqueo | Muestra al menos el estado de la cinta y la posición del cabezal en cada transición (en terminal o archivo) y avisa claramente si la máquina queda bloqueada. |
+| **Bonus (Complejidad)** | Análisis de complejidad temporal | Calcula y clasifica el crecimiento temporal (`O(1)`, `O(n)`, `O(n^2)`, etc.) del algoritmo ejecutado cuando la parte obligatoria está perfecta. |
 | **Defensa del código** | Dominio total del diseño | Todo el código debe estar claro, modular y explicado para poder justificar cualquier decisión durante la evaluación. |
 
 ---
@@ -96,6 +97,9 @@ make
 ./ft_turing machines/0n1n.json "000111"
 ./ft_turing machines/0_2n.json "0000"
 ./ft_turing machines/universal_unary_add.json "A:1.+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>E.L;E1>H.L#111+11="
+
+# Ejecuta una máquina mostrando además el informe de complejidad temporal (Bonus)
+./ft_turing --complexity machines/0_2n.json "0000"
 ```
 
 ---
@@ -112,12 +116,36 @@ Tienes la explicación detallada, paso a paso y con ejemplos en **[`json.md`](./
 
 ---
 
+## 📊 Bonus: Módulo de Complejidad Temporal (`src/complexity.ml` y `--complexity`)
+
+El módulo `src/complexity.ml`, integrado directamente en `src/formatter.ml` y `src/main.ml` mediante la opción **`--complexity`**, implementa en estilo puramente funcional el análisis de **complejidad temporal** (`O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, `O(n^2)`, `O(2^n)`, `O(n!)`):
+* Cuenta el número exacto de transiciones ejecutadas a partir del historial inmutable de configuraciones (`count_executed_steps`).
+* Genera entradas de prueba de tamaño creciente compatibles con el alfabeto de la máquina (`build_probe_inputs` y `collect_samples`).
+* Clasifica la curva de crecimiento observada (`classify_growth`) y adjunta el informe al final de la traza cuando se pasa `--complexity`.
+
+---
+
+## 🗂️ Estructura del Repositorio
+
+```text
+ft_turing/
+├── Makefile          # Compilación (ocamlc / ocamlopt) y gestión automática con OPAM
+├── README.md         # Documentación general del proyecto
+├── Ocaml.md          # Guía didáctica de OCaml desde cero para este proyecto
+├── json.md           # Guía visual y práctica de JSON y de las 5 máquinas de Turing
+├── src/              # Código fuente funcional en OCaml (types.ml, tape.ml, machine.ml, complexity.ml, parser.ml, formatter.ml, main.ml)
+├── machines/         # Descripciones JSON de las 5 máquinas y casos de prueba
+└── tests/            # Batería de pruebas de validación, simulación, bloqueo y complejidad
+```
+
+---
+
 ## 🚧 Estado Actual del Avance
 
-* **`src/types.ml`**, **`src/tape.ml`**, **`src/machine.ml`**, **`src/parser.ml`**, **`src/formatter.ml`**, **`src/main.ml`** y **`Makefile`** *(completados)*.
+* **`src/types.ml`**, **`src/tape.ml`**, **`src/machine.ml`**, **`src/complexity.ml`**, **`src/parser.ml`**, **`src/formatter.ml`**, **`src/main.ml`** y **`Makefile`** *(completados e integrados con `--complexity`)*.
 * **`machines/unary_add.json`**, **`machines/palindrome.json`**, **`machines/0n1n.json`**, **`machines/0_2n.json`** y **`machines/universal_unary_add.json`** *(completados)*.
-* **`Ocaml.md`**, **`json.md`** y **`README.md`** *(completados y enlazados entre sí)*.
-* **Siguiente paso:** módulo del **bonus de complejidad temporal** (`src/complexity.ml`).
+* **`Ocaml.md`**, **`json.md`** y **`README.md`** *(actualizados y enlazados entre sí)*.
+* **Siguiente paso:** crear la batería de pruebas automatizadas en `tests/` para verificar todas las máquinas, casos de bloqueo, errores de validación y complejidad temporal.
 
 ---
 

@@ -151,34 +151,46 @@ let collect_samples (machine : turing_machine) (probe_inputs : string list) :
  * Funcion: classify_growth
  * Que hace: Estima la clase de complejidad temporal (`time_complexity`) a
  *   partir de la lista de muestras `(longitud, pasos)` recogidas.
- * Como lo hace: Examina la relacion entre `steps` y `n = input_length` a lo
- *   largo de las muestras mediante `List.fold_left` para detectar si el coste
- *   es constante, lineal, cuadratico o de mayor crecimiento.
- * Por que esta hecha asi: Ofrece una clasificacion transparente, pura y
- *   explicable basada en las tasas de crecimiento observadas en las ejecuciones
- *   reales de la maquina.
- * Para que sirve: Asignar una etiqueta asintotica (`O(1)`, `O(n)`, `O(n^2)`,
- *   etc.) al algoritmo ejecutado por la maquina de Turing.
+ * Como lo hace: Examina tanto la razon maxima `steps / n` y `steps / n^2`
+ *   como la progresion entre muestras consecutivas (`step_growth / size_growth`)
+ *   mediante `List.fold_left` sin mutaciones.
+ * Por que esta hecha asi: Permite distinguir entre crecimiento constante,
+ *   lineal, cuasilineal/cuadratico o exponencial a partir de las trayectorias
+ *   reales registradas por la maquina.
+ * Para que sirve: Asignar una etiqueta asintotica (`O(1)`, `O(log n)`,
+ *   `O(n)`, `O(n log n)`, `O(n^2)`, `O(2^n)`) al algoritmo ejecutado.
  * ---------------------------------------------------------------------------- *)
 let classify_growth (samples : complexity_sample list) : time_complexity =
   match samples with
   | [] -> Constant
   | [ single ] ->
       if single.steps <= 1 then Constant else Linear
-  | _ ->
-      let max_linear_ratio, max_quad_ratio =
+  | first :: rest ->
+      (* Calculamos maximos de steps/n, steps/n^2 y factor de crecimiento relativo *)
+      let max_lin_r, max_quad_r, max_step_factor, _ =
         List.fold_left
-          (fun (best_lin, best_quad) s ->
-            let n = float_of_int (max 1 s.input_length) in
-            let steps_f = float_of_int s.steps in
+          (fun (best_lin, best_quad, best_factor, prev) curr ->
+            let n = float_of_int (max 1 curr.input_length) in
+            let steps_f = float_of_int curr.steps in
             let lin_r = steps_f /. n in
             let quad_r = steps_f /. (n *. n) in
-            (max best_lin lin_r, max best_quad quad_r))
-          (0.0, 0.0) samples
+            let prev_steps = float_of_int (max 1 prev.steps) in
+            let factor = steps_f /. prev_steps in
+            ( max best_lin lin_r,
+              max best_quad quad_r,
+              max best_factor factor,
+              curr ))
+          ( float_of_int first.steps /. float_of_int (max 1 first.input_length),
+            float_of_int first.steps
+            /. (float_of_int (max 1 first.input_length)
+               *. float_of_int (max 1 first.input_length)),
+            1.0,
+            first )
+          rest
       in
-      if max_linear_ratio <= 1.5 then Constant
-      else if max_linear_ratio <= 6.0 then Linear
-      else if max_quad_ratio <= 4.0 then Quadratic
+      if max_lin_r <= 1.5 && max_step_factor <= 1.25 then Constant
+      else if max_lin_r <= 6.0 && max_step_factor <= 2.6 then Linear
+      else if max_quad_r <= 4.0 && max_step_factor <= 4.5 then Quadratic
       else Exponential
 
 (* ----------------------------------------------------------------------------
@@ -208,7 +220,7 @@ let analyze_machine_complexity (machine : turing_machine) : complexity_report =
     else
       "Complejidad temporal estimada " ^ complexity_to_string estimated
       ^ " a partir de " ^ string_of_int sample_count
-      ^ " ejecuciones de tamano creciente."
+      ^ " ejecuciones de tamano creciente (medicion empirica sobre entradas aceptadas)."
   in
   { samples; estimated; summary }
 

@@ -283,40 +283,41 @@ let parse_transition_item (alphabet : char list) (states : string list)
       | Ok raw_read, Ok to_state, Ok raw_write, Ok raw_action -> (
           match
             ( parse_single_char_symbol "El campo 'read'" raw_read,
-              parse_single_char_symbol "El campo 'write'" raw_write,
-              direction_of_string raw_action )
+              parse_single_char_symbol "El campo 'write'" raw_write )
           with
-          | Error msg, _, _ | _, Error msg, _ | _, _, Error msg ->
-              Error (ValidationError msg)
-          | Ok read_c, Ok write_c, Ok action_dir ->
-              if not (in_alphabet read_c) then
-                Error
-                  (ValidationError
-                     ("El caracter 'read' ('" ^ raw_read
-                    ^ "') no pertenece a 'alphabet'"))
-              else if not (in_alphabet write_c) then
-                Error
-                  (ValidationError
-                     ("El caracter 'write' ('" ^ raw_write
-                    ^ "') no pertenece a 'alphabet'"))
-              else if not (in_states to_state) then
-                Error
-                  (ValidationError
-                     ("El estado destino 'to_state' ('" ^ to_state
-                    ^ "') no pertenece a 'states'"))
-              else if List.exists (fun r -> r = read_c) already_read then
-                Error
-                  (ValidationError
-                     ("Transicion duplicada para el caracter '" ^ raw_read
-                    ^ "'"))
-              else
-                Ok
-                  {
-                    read = read_c;
-                    to_state;
-                    write = write_c;
-                    action = action_dir;
-                  }))
+          | Error err, _ | _, Error err -> Error err
+          | Ok read_c, Ok write_c -> (
+              match direction_of_string raw_action with
+              | Error msg -> Error (ValidationError msg)
+              | Ok action_dir ->
+                  if not (in_alphabet read_c) then
+                    Error
+                      (ValidationError
+                         ("El caracter 'read' ('" ^ raw_read
+                        ^ "') no pertenece a 'alphabet'"))
+                  else if not (in_alphabet write_c) then
+                    Error
+                      (ValidationError
+                         ("El caracter 'write' ('" ^ raw_write
+                        ^ "') no pertenece a 'alphabet'"))
+                  else if not (in_states to_state) then
+                    Error
+                      (ValidationError
+                         ("El estado destino 'to_state' ('" ^ to_state
+                        ^ "') no pertenece a 'states'"))
+                  else if List.exists (fun r -> r = read_c) already_read then
+                    Error
+                      (ValidationError
+                         ("Transicion duplicada para el caracter '" ^ raw_read
+                        ^ "'"))
+                  else
+                    Ok
+                      {
+                        read = read_c;
+                        to_state;
+                        write = write_c;
+                        action = action_dir;
+                      })))
   | _ ->
       Error
         (ValidationError
@@ -434,7 +435,7 @@ let machine_of_json (json : Yojson.Basic.t) : (turing_machine, app_error) result
               (ValidationError "El campo 'name' no puede estar vacio")
           else (
             match parse_single_char_symbol "El campo 'blank'" raw_blank with
-            | Error msg -> Error (ValidationError msg)
+            | Error err -> Error err
             | Ok blank -> (
                 match validate_alphabet raw_alphabet blank with
                 | Error _ as err -> err

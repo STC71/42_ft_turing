@@ -348,3 +348,18 @@ Para que cualquier persona pueda leer el código sin perderse:
 * **`Makefile`** *(completado)*: compila con `ocamlc` y `ocamlopt`, incluye `parser` en el orden de módulos, verifica/instala dependencias vía `OPAM` y expone `make test`.
 * **`machines/*.json`** *(completados)*: las 5 descripciones JSON requeridas (`unary_add.json`, `palindrome.json`, `0n1n.json`, `0_2n.json`, `universal_unary_add.json`).
 * **`tests/run_tests.ml`** *(completado)*: batería de pruebas automatizadas en OCaml funcional para validaciones, las 5 máquinas, bloqueos, complejidad y CLI.
+
+---
+
+## 🛡️ 15. Ampliación: Razones de crecimiento relativo y casos borde en la auditoría final
+
+Siguiendo la filosofía de sumar sobre la base ya construida, en la revisión final del proyecto se han reforzado dos puntos clave del código OCaml:
+
+### 📈 15.1. Factor de crecimiento entre muestras consecutivas en `classify_growth` (`src/complexity.ml`)
+Además de comparar $\text{pasos}/n$ y $\text{pasos}/n^2$ frente a umbrales fijos, `classify_growth` mantiene en su tupla acumuladora de `List.fold_left` el registro anterior (`prev`) para calcular el factor `steps_f /. prev_steps` al duplicar el tamaño de entrada:
+* Si `max_lin_r <= 1.5` y el factor entre muestras se mantiene cerca de `1.0` (`<= 1.25`), la curva es **constante** ($O(1)$).
+* Si `max_lin_r <= 6.0` y al duplicar $n$ los pasos crecen aproximadamente por un factor $\le 2.6$, la curva es **lineal** ($O(n)$).
+* Si `max_quad_r <= 4.0` y el factor de crecimiento se mantiene $\le 4.5$ (el comportamiento teórico de duplicar $n$ en un algoritmo $O(n^2)$, donde $(2n)^2 = 4n^2$), se clasifica como **cuadrática** ($O(n^2)$).
+
+### 🧪 15.2. Pruebas de bloqueo ante entradas parcialmente válidas (`tests/run_tests.ml`)
+Un caso borde habitual en máquinas de Turing es una entrada que empieza bien (`"111+11="`) pero contiene caracteres extra después del delimitador esperado (`"111+11=1"`). En `tests/run_tests.ml`, `check_blocked` verifica que tanto `unary_add.json` como `universal_unary_add.json` devuelvan `Error (ExecutionError _)` en ese escenario, garantizando que nunca acepten resultados con símbolos residuales en la cinta.

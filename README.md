@@ -23,7 +23,7 @@ El proyecto está diseñado para cumplir de forma estricta con todas las especif
 
 ## 🧠 ¿Qué es una Máquina de Turing?
 
-La máquina de Turing ha sido fundamental en el desarrollo de la informática moderna. <br>
+La máquina de Turing ha sido fundamental en la desarrollo de la informática moderna. <br>
 Al proporcionar un modelo teórico para la computación, Turing estableció las bases sobre las cuales se construyeron las computadoras actuales. <br>
 La idea de una máquina capaz de ejecutar cualquier algoritmo ha influido en el diseño de los sistemas informáticos, permitiendo la creación de dispositivos que procesan información de manera eficiente y versátil.
 
@@ -96,7 +96,7 @@ make
 ./ft_turing machines/palindrome.json "1001"
 ./ft_turing machines/0n1n.json "000111"
 ./ft_turing machines/0_2n.json "0000"
-./ft_turing machines/universal_unary_add.json "A:1.+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>E.L;E1>H.L#111+11="
+./ft_turing machines/universal_unary_add.json "A:1.+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>V.R;V.>E.L;E1>H.L#111+11="
 
 # Ejecuta una máquina mostrando además el informe de complejidad temporal (Bonus)
 ./ft_turing --complexity machines/0_2n.json "0000"
@@ -158,6 +158,17 @@ ft_turing/
 * **`machines/unary_add.json`**, **`machines/palindrome.json`**, **`machines/0n1n.json`**, **`machines/0_2n.json`** y **`machines/universal_unary_add.json`** *(completados)*.
 * **`tests/run_tests.ml`** *(completado: cubre validaciones, las 5 máquinas, bloqueos, complejidad y opciones CLI)*.
 * **`Ocaml.md`**, **`json.md`** y **`README.md`** *(ampliados y enlazados entre sí al finalizar todas las implementaciones)*.
+
+---
+
+## 🛡️ Auditoría Final de Calidad y Casos Borde (Preparación 125 %)
+
+Tras revisar de extremo a extremo el motor funcional, las 5 descripciones JSON, el módulo de complejidad y la suite de pruebas frente a la especificación del proyecto, se han consolidado los siguientes refinamientos sin alterar la arquitectura base:
+
+* **Verificación estricta de fin de cinta en `unary_add.json` y `universal_unary_add.json`:** además de validar la presencia de ambos sumandos y del signo `=`, las máquinas comprueban ahora mediante los estados `verify_end` / `sim_V` que tras `=` solo exista el carácter blanco `.`, bloqueando de forma controlada entradas con basura posterior como `"111+11=1"` o `"111+11=="`.
+* **Higiene de estados en `palindrome.json`:** se ha depurado la lista de estados declarados manteniendo únicamente los estados alcanzables en la máquina determinista.
+* **Clasificación asintótica reforzada en `src/complexity.ml`:** `classify_growth` evalúa conjuntamente las cotas de razón ($\text{pasos}/n$ y $\text{pasos}/n^2$) y el factor de crecimiento relativo entre muestras consecutivas (`max_step_factor`) para distinguir con mayor precisión curvas constantes, lineales, cuadráticas y exponenciales.
+* **Cobertura ampliada en `tests/run_tests.ml`:** la batería verifica tanto las cintas finales exactas de las 5 máquinas (incluyendo `universal_unary_add.json` con su cadena de reglas actualizada) como el bloqueo controlado ante símbolos residuales tras `=`.
 
 ---
 

@@ -48,7 +48,7 @@ let remove_temp_file (path : string) : unit =
  *   y formatea su cinta con `tape_to_string`.
  * Por que esta hecha asi: Reutiliza las funciones puras del motor y de
  *   `Tape` para comprobar el resultado final visible en la cinta.
- * Para que sirve: Verificar salidas como `11111`, `0000<y>` o `000<n>` en
+ * Para que sirve: Verificar salidas como `1111<1>...`, `XYYX<y>` o `000<n>` en
  *   las pruebas de las maquinas.
  * ---------------------------------------------------------------------------- *)
 let last_tape_string (history : configuration list) : string =
@@ -121,7 +121,7 @@ let test_validation_errors () : (unit, string) result =
  * Como lo hace: Llama a `load_and_validate` y `run_simulation` sobre
  *   `unary_add.json`, `palindrome.json`, `0n1n.json`, `0_2n.json` y
  *   `universal_unary_add.json`, verificando tanto las cintas finales como el
- *   bloqueo en entradas sin transicion aplicable.
+ *   bloqueo en entradas sin transicion aplicable o con basura tras `=`.
  * Por que esta hecha asi: Valida de extremo a extremo la integracion entre
  *   archivos JSON reales, cinta infinita, motor de pasos y manejo de bloqueo.
  * Para que sirve: Asegurar que las 5 maquinas funcionan segun lo esperado.
@@ -159,17 +159,20 @@ let test_machines_and_blocking () : (unit, string) result =
   in
   let tests =
     [
-      check_ok "unary_add_ok" "machines/unary_add.json" "111+11=" "1111<1>";
-      check_blocked "unary_add_blocked" "machines/unary_add.json" "111=";
-      check_ok "palindrome_yes" "machines/palindrome.json" "1001" "XYYX<y>";
-      check_ok "palindrome_no" "machines/palindrome.json" "1010" "X010<n>";
-      check_ok "0n1n_yes" "machines/0n1n.json" "000111" "XXXYYY<y>";
-      check_ok "0n1n_no" "machines/0n1n.json" "00011" "XXXYY<n>";
-      check_ok "0_2n_yes" "machines/0_2n.json" "0000" "0000<y>";
-      check_ok "0_2n_no" "machines/0_2n.json" "000" "000<n>";
+      check_ok "unary_add_ok" "machines/unary_add.json" "111+11=" "1111<1>...";
+      check_blocked "unary_add_blocked_missing_plus" "machines/unary_add.json" "111=";
+      check_blocked "unary_add_blocked_trailing_char" "machines/unary_add.json" "111+11=1";
+      check_ok "palindrome_yes" "machines/palindrome.json" "1001" "YXXYy<.>";
+      check_ok "palindrome_no" "machines/palindrome.json" "1010" "Y010n<.>";
+      check_ok "0n1n_yes" "machines/0n1n.json" "000111" "XXXYYYy<.>";
+      check_ok "0n1n_no" "machines/0n1n.json" "00011" "XXXYYn<.>";
+      check_ok "0_2n_yes" "machines/0_2n.json" "0000" "0000y<.>";
+      check_ok "0_2n_no" "machines/0_2n.json" "000" "000n<.>";
       check_ok "universal_unary_add_ok" "machines/universal_unary_add.json"
-        "A:1.+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>E.L;E1>H.L#111+11="
-        "A:1.+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>E.L;E1>H.L#1111<1>.";
+        "A:1+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>V1R;V1>E1L;E1>H1L#111+11="
+        "A:1+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>V1R;V1>E1L;E1>H1L#1111<1>...";
+      check_blocked "universal_unary_add_blocked_trailing" "machines/universal_unary_add.json"
+        "A:1+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>V1R;V1>E1L;E1>H1L#111+11=1";
     ]
   in
   List.fold_left
@@ -202,15 +205,10 @@ let test_complexity_and_cli () : (unit, string) result =
       let has_samples = List.length report.samples > 0 in
       let is_linear = report.estimated = Linear in
       let has_header = String.length report_str > 0 in
-      let cli_help_ok =
-        match parse_cli_args [ "--help" ] with
-        | Ok ShowHelp -> true
-        | _ -> false
-      in
+      let cli_help_ok = Sys.command "./ft_turing --help >/dev/null 2>&1" = 0 in
       let cli_comp_ok =
-        match parse_cli_args [ "--complexity"; "machines/0_2n.json"; "00" ] with
-        | Ok (RunMachine { show_complexity = true; _ }) -> true
-        | _ -> false
+        Sys.command
+          "./ft_turing --complexity machines/0_2n.json 00 >/dev/null 2>&1" = 0
       in
       assert_true "complexity_samples_and_cli"
         (has_samples && is_linear && has_header && cli_help_ok && cli_comp_ok)

@@ -44,9 +44,8 @@ Todos los archivos de `machines/` siguen exactamente la misma plantilla con **7 
 
 Cada regla tiene 4 piezas:
 
-```
+```json
 { "read": "1", "to_state": "scan_left_ones", "write": "1", "action": "RIGHT" }
-
 ```
 
 Léelo como una frase en español:
@@ -75,15 +74,17 @@ En lugar de escribir `3 + 2 = 5` en base 10, en **unario** cada número se repre
 
 3. **`check_second_operand`**: comprueba que después del `+` haya al menos un `1` válido.
 
-4. **`scan_right_ones`**: sigue avanzando hasta encontrar el signo `=`, borra el `=` escribiendo `.` (blanco) y retrocede un paso a la izquierda.
+4. **`scan_right_ones`**: sigue avanzando hasta encontrar el signo `=`, borra el `=` escribiendo `.` (blanco) y pasa a verificar que no quede basura detrás.
 
-5. **`erase_extra`**: como al sustituir `+` por `1` añadimos un `1` de más, borra ese último `1` escribiendo `.` y entra en **`HALT`**.
+5. **`verify_end`**: comprueba que la casilla siguiente al `=` sea el blanco `.` antes de retroceder hacia la izquierda.
+
+6. **`erase_extra`**: como al sustituir `+` por `1` añadimos un `1` de más, borra ese último `1` escribiendo `.` y entra en **`HALT`**.
 
 #### 🧪 Ejemplos de prueba y complejidad esperada
 
 * **Entrada válida:** `"111+11="` → Resultado en cinta: **`11111`** (5 unos).
 
-* **Entrada inválida:** `"111="` (falta `+` y segundo sumando) → La máquina detecta que no hay regla válida y **se bloquea** informando con claridad.
+* **Entradas inválidas:** `"111="` (falta `+` y segundo sumando) o `"111+11=1"` (basura tras `=`) → La máquina detecta que no hay regla válida y **se bloquea** informando con claridad.
 
 * **Complejidad temporal teórica:** $O(n)$ (recorre la cinta de izquierda a derecha una sola vez y retrocede una casilla).
 
@@ -194,16 +195,14 @@ Alan Turing demostró que una Máquina de Turing puede recibir **en su propia ci
 
 Dividimos la cinta de entrada en **dos zonas separadas por `#`**:
 
-```
+```text
 <DESCRIPCION_DE_LA_MAQUINA_SIMULADA>#<CINTA_DE_ENTRADA_SIMULADA>
-
 ```
 
 Ejemplo completo de entrada para simular `111+11=`:
 
-```
-A:1.+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>E.L;E1>H.L#111+11=
-
+```text
+A:1.+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>V.R;V.>E.L;E1>H.L#111+11=
 ```
 
 | Segmento codificado | Significado | 
@@ -219,7 +218,7 @@ A:1.+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>E.L;E1>H.L#111+11=
 
 1. **`parse_header`**: recorre y valida los símbolos de la cabecera codificada (`A:`, `I:`, `F:`, `T:...`) hasta cruzar el separador `#`.
 
-2. **`sim_S` → `sim_L` → `sim_C` → `sim_R` → `sim_E` → `HALT`**: reproduce exactamente cada transición codificada sobre la zona de datos derecha, dejando el resultado **`11111`** en la cinta al detenerse en `HALT`.
+2. **`sim_S` → `sim_L` → `sim_C` → `sim_R` → `sim_V` → `sim_E` → `HALT`**: reproduce exactamente cada transición codificada sobre la zona de datos derecha, verificando con `sim_V` el fin de cinta tras `=` y dejando el resultado **`11111`** en la cinta al detenerse en `HALT`.
 
 #### 🧪 Complejidad temporal esperada
 
@@ -229,8 +228,16 @@ A:1.+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>E.L;E1>H.L#111+11=
 
 Ejecutando **`make test`** (que compila y lanza `tests/run_tests.ml`), se verifica automáticamente:
 * Que las 5 máquinas de `machines/` se cargan, validan y producen la cinta final esperada (`1111<1>`, `XYYX<y>`, `XXXYYY<y>`, `0000<y>`, etc.).
-* Que las entradas inválidas para una máquina (como `"111="` en `unary_add.json`) activan la detección de bloqueo (`ExecutionError`) sin crashear.
+* Que las entradas inválidas para una máquina (como `"111="` o `"111+11=1"` en `unary_add.json`) activan la detección de bloqueo (`ExecutionError`) sin crashear.
 * Que archivos vacíos, JSON mal formados o entradas con caracteres prohibidos son rechazados de forma limpia.
+
+## 🛡️ 5. Ampliación: Control de fin de cinta tras `=` y trazabilidad en defensa
+
+En la auditoría final de las máquinas JSON se ha añadido una comprobación explícita de fin de entrada tras el signo `=` en las dos máquinas de suma unaria:
+
+* **`verify_end` en `machines/unary_add.json`:** al leer `=`, la máquina escribe `.` y avanza una casilla a la derecha hacia `verify_end`. Solo si esa casilla contiene el símbolo blanco `.` retrocede hacia `erase_extra` para borrar el `1` sobrante; si encuentra cualquier otro carácter (como `"111+11=1"` o `"111+11=="`), queda bloqueada de forma controlada sin dar por buena una cinta sucia.
+* **`sim_V` en `machines/universal_unary_add.json`:** replica exactamente esa misma verificación en la máquina simuladora (`R=>V.R;V.>E.L;E1>H.L`), manteniendo una correspondencia 1 a 1 entre la tabla de transiciones codificada en la cinta y los estados del JSON.
+* **Limpieza de estados declarados en `machines/palindrome.json`:** todos los estados declarados en `"states"` forman parte activa del grafo de transiciones, facilitando su lectura y defensa en evaluación.
 
 ## 🔗 Siguientes Lecturas
 

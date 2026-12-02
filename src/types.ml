@@ -1,4 +1,3 @@
-```ocaml
 (* ============================================================================
  * Módulo: types.ml
  * Propósito: Definir los tipos fundamentales del dominio para ft_turing.

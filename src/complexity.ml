@@ -166,7 +166,6 @@ let classify_growth (samples : complexity_sample list) : time_complexity =
   | [ single ] ->
       if single.steps <= 1 then Constant else Linear
   | first :: rest ->
-      (* Calculamos maximos de steps/n, steps/n^2 y factor de crecimiento relativo *)
       let max_lin_r, max_quad_r, max_step_factor, _ =
         List.fold_left
           (fun (best_lin, best_quad, best_factor, prev) curr ->

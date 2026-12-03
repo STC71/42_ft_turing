@@ -1,4 +1,16 @@
-# 🐫 Ocaml.md — Guía Práctica de OCaml desde Cero para `ft_turing`
+<a id="arriba"></a>
+# 🐫 Guía práctica de OCaml para `ft_turing`
+
+<div align="center">
+
+[![OCaml](https://img.shields.io/badge/OCaml-EC6813?style=for-the-badge)](https://ocaml.org/docs/)
+[![Yojson](https://img.shields.io/badge/Yojson-4B6B88?style=for-the-badge)](https://github.com/ocaml-community/yojson)
+[![JSON](https://img.shields.io/badge/JSON-000000?style=for-the-badge)](https://www.json.org/json-es.html)
+[![OPAM](https://img.shields.io/badge/OPAM-EC6813?style=for-the-badge)](https://opam.ocaml.org/)
+[![GNU Make](https://img.shields.io/badge/GNU_Make-427819?style=for-the-badge)](https://www.gnu.org/software/make/)
+[![42 Málaga](https://img.shields.io/badge/42-Malaga-00A3E0?style=for-the-badge)](https://www.42malaga.com/)
+
+</div>
 
 > **«Aprender un lenguaje funcional no es aprender trucos raros: es aprender a describir transformaciones de datos sin efectos colaterales ocultos.»**
 
@@ -9,9 +21,32 @@ Esta guía está pensada para que cualquier persona —incluso sin experiencia p
 🔗 **Navegación cruzada de la documentación:**
 * 🏠 **[`README.md`](./README.md)** — Visión general del proyecto, historia de la Máquina de Turing, compilación y uso.
 * 🧩 **[`json.md`](./json.md)** — Guía visual y práctica para entender los archivos JSON y las 5 máquinas de Turing.
+* 🧠 **[`m_turing.md`](./m_turing.md)** — Explicación conceptual de la máquina, su ejecución y el análisis de complejidad.
 
 ---
 
+### 🧭 Índice
+
+- [1. Paradigma funcional](#s1)
+- [2. Compilación y herramientas](#s2)
+- [3. Bloques básicos de OCaml](#s3)
+- [4. Listas y pattern matching](#s4)
+- [5. Representación de la cinta](#s5)
+- [6. Funciones de listas](#s6)
+- [7. Recursión y simulación](#s7)
+- [8. Plegados y errores](#s8)
+- [9. Formateo y frontera de E/S](#s9)
+- [10. Diseño genérico del simulador](#s10)
+- [11. Complejidad temporal](#s11)
+- [12. Pruebas](#s12)
+- [13. Convenciones de comentarios](#s13)
+- [14. Módulos del proyecto](#s14)
+- [15. Auditoría y casos borde](#s15)
+- [Recursos oficiales y lecturas relacionadas](#s16)
+
+---
+
+<a id="s1"></a>
 ## 🧭 1. ¿Qué es el paradigma funcional y por qué importa aquí?
 
 En la programación imperativa tradicional (como un bucle `for` que va tachando casillas en una hoja de cálculo y modificando variables sueltas), el estado cambia en el sitio a cada paso. En el **paradigma funcional**, en vez de *machacar* datos existentes, **transformamos datos de entrada en nuevos datos de salida** mediante funciones.
@@ -29,8 +64,11 @@ En `ft_turing` esto encaja de maravilla: cada paso de la Máquina de Turing toma
 * No apoyarse en estilo imperativo por costumbre.
 * **Nunca** escribir `;;` en los archivos del proyecto: `;;` solo sirve para terminar una expresión en el intérprete interactivo (*toplevel*).
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s2"></a>
 ## 🛠️ 2. Compilación y herramientas: `ocamlc`, `ocamlopt` y `OPAM`
 
 En OCaml existen dos compiladores principales para transformar nuestro código (`.ml`) en programas ejecutables:
@@ -41,16 +79,19 @@ En OCaml existen dos compiladores principales para transformar nuestro código (
 | **`ocamlopt`** | Compila a **código máquina nativo**, optimizado para la CPU del equipo; ideal para rendimiento. | Fabricar una herramienta a medida directamente para el taller donde va a trabajar. |
 | **`OPAM`** | Gestor de paquetes y entornos de OCaml; instala librerías y dependencias automáticamente. | El encargado de compras que trae las herramientas exactas que necesita el taller antes de empezar. |
 
-El `Makefile` del proyecto se encarga de compilar con `ocamlc` y `ocamlopt` y de comprobar/instalar las dependencias necesarias mediante `OPAM` para que nadie tenga que configurar nada a mano antes de evaluar.
+El `Makefile` del proyecto se encarga de compilar con `ocamlc` y `ocamlopt` y de comprobar/instalar las dependencias necesarias mediante `OPAM`. `make` y `opam` deben estar instalados; el Makefile puede inicializar el switch de OPAM e instalar las herramientas OCaml y librerías que falten.
 
 ### ⚙️ ¿Cómo funciona el `Makefile` del proyecto?
 
 * **Orden de módulos:** en OCaml, un archivo que usa otro debe compilarse después de él. Por eso `MODULES := types tape machine complexity parser formatter main` incluye explícitamente `parser` antes de `formatter` y `main`, respetando toda la cadena de dependencias.
 * **Comprobación automática de `OPAM`:** antes de compilar, `check-deps` verifica con `ocamlfind query` si `yojson` está instalado y, si falta, ejecuta `opam install -y yojson`.
-* **Doble objetivo y pruebas:** `make` genera tanto `ft_turing.native` (con `ocamlopt -O2`) como `ft_turing.byte` (con `ocamlc -g`) y copia el binario nativo a `./ft_turing`, mientras que `make test` compila y ejecuta `tests/run_tests.ml` y `make fclean` limpia también `tests/run_tests`.
+* **Doble objetivo y pruebas:** `make build` genera tanto `ft_turing.native` (con `ocamlopt -O2`) como `ft_turing.byte` (con `ocamlc -g`) y copia el binario nativo a `./ft_turing`. El comando `make` sin objetivos muestra la ayuda; `make test` compila y ejecuta `tests/run_tests.ml`, y `make fclean` limpia también `tests/run_tests`.
+
+⬆️ [Volver arriba](#arriba)
 
 ---
 
+<a id="s3"></a>
 ## 🧩 3. Cómo leer los bloques de construcción básicos de OCaml
 
 ### 3.1. Valores y funciones (`let`)
@@ -97,8 +138,11 @@ En muchos lenguajes, cuando algo falla (no existe un archivo, falta una transici
 
 > 💡 **¿Por qué importa tanto en `ft_turing`?** Porque el programa **nunca debe crashear** ante entradas inválidas, JSON corruptos o máquinas bloqueadas: cada caso dudoso se expresa de forma visible en el tipo de retorno.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s4"></a>
 ## 📜 4. Listas y `match` sobre listas (`[]` y `x :: xs`)
 
 En OCaml, una lista (`'a list`) es una secuencia de elementos del mismo tipo construida de forma recursiva a partir de dos únicas formas:
@@ -125,8 +169,11 @@ let describe_list items =
 * Si `items` es `[]`, entra en la primera rama.
 * Si `items` tiene al menos un elemento, OCaml divide automáticamente el primer elemento en `head` y el resto en `tail`.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s5"></a>
 ## 🎞️ 5. Cómo funciona la cinta infinita con dos listas (`left` invertida y `right`)
 
 Una Máquina de Turing tiene una cinta que se extiende sin límite hacia la izquierda y hacia la derecha, con un cabezal mirando una casilla concreta. En un lenguaje funcional, una lista normal se accede muy rápido por su primer elemento (`x :: xs`), pero ir hasta el final de una lista larga cada vez que nos movemos sería lento.
@@ -140,6 +187,14 @@ type tape = {
   right : char list;
 }
 ```
+
+```text
+Orden visible en la cinta:    ... [a] [b] <c> [d] [e] ...
+Representación OCaml:              left  head  right
+                                   [b; a]  c   [d; e]
+```
+
+La lista `left` se guarda al revés para que la celda vecina al cabezal sea siempre su primer elemento.
 
 ### 🔍 ¿Cómo se colocan los elementos en `left` y `right`?
 
@@ -170,8 +225,11 @@ donde **`<c>`** es la casilla bajo el cabezal (`head = 'c'`):
 * **Cinta infinita real a efectos del cálculo:** nunca hay un límite artificial de tamaño; al pisar un extremo vacío aparece `blank` automáticamente.
 * **Visualización fiel (`tape_to_string`):** para mostrar la cinta en pantalla en orden natural de izquierda a derecha, basta invertir `t.left` con `List.rev` (`'a' :: 'b' :: []`), concatenar la parte izquierda, poner `<head>` y añadir la parte derecha.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s6"></a>
 ## 🔎 6. Buscar, filtrar y dividir listas sin bucles: `List.exists`, `List.filter`, `List.find_opt` y `List.partition`
 
 Cuando trabajamos con listas en OCaml, en vez de escribir bucles `for` o `while` con una variable booleana o un puntero que cambia, usamos funciones de orden superior de `List` que reciben una **función anónima** (`fun elemento -> ...`).
@@ -222,8 +280,11 @@ let find_transition machine state symbol =
 
 > 💡 **¿Por qué `List.find_opt` y no `List.find`?** Porque `List.find` lanza una excepción `Not_found` si no encuentra nada, mientras que `List.find_opt` devuelve `None` de forma segura para que podamos tratar la falta de regla como un bloqueo controlado (`StepBlocked`).
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s7"></a>
 ## 🔁 7. Recursión funcional y acumulador: cómo avanza `run_simulation`
 
 En programación funcional, el equivalente natural a repetir una acción hasta llegar a una condición de parada es la **recursión**: una función que se llama a sí misma pasando el **nuevo estado** como argumento.
@@ -241,8 +302,11 @@ Imagina que en cada paso haces una foto de la cinta y del estado y la pones **ar
 2. Si `step_once` devuelve **`StepHalted final_cfg`**: pones `final_cfg` arriba del montón y, como fuimos apilando del primero al último, al darle la vuelta con **`List.rev (final_cfg :: acc)`** recuperamos la historia en orden cronológico del paso `0` hasta el final.
 3. Si `step_once` devuelve **`StepBlocked { configuration = blocked_cfg; reason }`**: devolvemos `Error (ExecutionError ...)` con el motivo y el paso exacto donde se atascó la máquina, sin *crashes* ni bucles infinitos silenciosos por falta de regla.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s8"></a>
 ## 🧺 8. Plegar listas con `List.fold_left` y encadenar fallos con `Result.bind`
 
 En `src/parser.ml` validamos listas (símbolos del alfabeto, estados, transiciones, caracteres del *input*) y encadenamos pasos que pueden fallar sin usar bucles imperativos ni `match` infinitos.
@@ -273,8 +337,17 @@ Con **`Result.bind`**, si el paso anterior dio `Ok valor`, pasamos `valor` a la 
 
 Cuando interactuamos con el sistema de archivos (`open_in_bin`, `really_input_string`) o con librerías externas (`Yojson.Basic.from_string`), pueden lanzarse excepciones del sistema. En `src/parser.ml` las capturamos con `try ... with` en el borde mismo de la entrada/salida y las convertimos en `Error (IoError ...)` o `Error (ParseError ...)` para que el resto del programa trabaje siempre con `result` y nunca crashee.
 
+```text
+Argumentos --> lectura JSON --> parseo --> validacion --> simulacion --> formato
+                  |              |           |              |
+                  +--------------+-----------+--------------+--> error explicito
+```
+
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s9"></a>
 ## 🎨 9. Transformar listas para formatear y aislar la frontera de E/S (`formatter.ml` y `main.ml`)
 
 Al formatear la máquina y su traza (`src/formatter.ml`) y conectar la CLI (`src/main.ml`), aplicamos dos ideas muy prácticas de la programación funcional:
@@ -289,8 +362,11 @@ Al formatear la máquina y su traza (`src/formatter.ml`) y conectar la CLI (`src
 * **`parse_cli_args` y `execute_action`** son funciones puras en su lógica de decisión: reciben datos y devuelven un `result` (`Ok texto` o `Error app_error`) sin depender de imprimir en pantalla ni salir del proceso.
 * **`run_app` y el punto de entrada `let () = ...`** están en la frontera externa: reciben `Sys.argv`, llaman a la lógica pura, imprimen en `stdout` o `stderr` y devuelven `0` o `1` a `exit`. Así es más fácil probar, razonar y explicar cada pieza.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s10"></a>
 ## 🧬 10. Cómo el simulador permanece 100 % genérico ante cualquier `.json`
 
 Uno de los pilares de diseño de `ft_turing` es que **el código OCaml no contiene ni una sola regla programada a mano para sumar, detectar palíndromos o contar ceros**:
@@ -299,8 +375,11 @@ Uno de los pilares de diseño de `ft_turing` es que **el código OCaml no contie
 * El motor en `src/` (`parser.ml`, `tape.ml`, `machine.ml`) solo sabe interpretar el alfabeto, el símbolo `blank`, los estados y las transiciones declaradas en el JSON.
 * Por eso la 5.ª máquina (`machines/universal_unary_add.json`) puede simular a `unary_add` leyendo su descripción codificada directamente desde la cinta sin cambiar ni una línea del programa OCaml.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s11"></a>
 ## ⏱️ 11. Cómo funciona el módulo de complejidad temporal (`src/complexity.ml` y `--complexity`)
 
 En `src/complexity.ml` (conectado con `src/formatter.ml` y `src/main.ml` mediante la opción `--complexity`) medimos y clasificamos el coste temporal del algoritmo ejecutado por una Máquina de Turing sin usar ni una sola variable mutable:
@@ -314,8 +393,11 @@ En OCaml los operadores aritméticos distinguen estrictamente entre enteros (`+`
 ### 🔌 11.3. Composición limpia con la salida (`simulation_with_complexity_to_string`)
 Cuando `parse_cli_args` detecta `--complexity`, `execute_action` llama a `simulation_with_complexity_to_string`, que compone el texto de la traza paso a paso con el bloque formateado del informe de complejidad temporal sin duplicar lógica.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s12"></a>
 ## 🧪 12. Escribir pruebas funcionales limpias en OCaml (`tests/run_tests.ml` y `make test`)
 
 Para probar el proyecto sin depender de herramientas externas pesadas ni variables mutables, en `tests/run_tests.ml` (invocado automáticamente por la regla `make test` del `Makefile`) aplicamos los mismos principios funcionales del núcleo:
@@ -324,8 +406,11 @@ Para probar el proyecto sin depender de herramientas externas pesadas ni variabl
 * **Archivos temporales limpios (`Filename.temp_file` + `Sys.remove`):** nos permiten probar archivos vacíos, JSON rotos o reglas inválidas en disco y borrarlos al terminar.
 * **Salida explícita en `stdout` / `stderr` y código de retorno (`exit 0` / `exit 1`):** facilita comprobar con `make test` o en scripts automatizados si toda la batería pasó o qué prueba falló.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s13"></a>
 ## 📝 13. Convención de comentarios en el código de `ft_turing`
 
 Para que cualquier persona pueda leer el código sin perderse:
@@ -334,8 +419,11 @@ Para que cualquier persona pueda leer el código sin perderse:
 2. **Las líneas clave** llevan comentarios breves en español explicando el paso concreto que se realiza.
 3. **Nada de `;;`** en los archivos `.ml` o `.mli`.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s14"></a>
 ## 🗺️ 14. Índice de módulos acumulados
 
 * **`src/types.ml`** *(completado)*: define los tipos fundamentales del modelo de Máquina de Turing, el estado de la cinta, el resultado de cada paso y los tipos de error.
@@ -349,8 +437,11 @@ Para que cualquier persona pueda leer el código sin perderse:
 * **`machines/*.json`** *(completados)*: las 5 descripciones JSON requeridas (`unary_add.json`, `palindrome.json`, `0n1n.json`, `0_2n.json`, `universal_unary_add.json`).
 * **`tests/run_tests.ml`** *(completado)*: batería de pruebas automatizadas en OCaml funcional para validaciones, las 5 máquinas, bloqueos, complejidad y CLI.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="s15"></a>
 ## 🛡️ 15. Ampliación: Razones de crecimiento relativo y casos borde en la auditoría final
 
 Siguiendo la filosofía de sumar sobre la base ya construida, en la revisión final del proyecto se han reforzado dos puntos clave del código OCaml:
@@ -363,3 +454,23 @@ Además de comparar $\text{pasos}/n$ y $\text{pasos}/n^2$ frente a umbrales fijo
 
 ### 🧪 15.2. Pruebas de bloqueo ante entradas parcialmente válidas (`tests/run_tests.ml`)
 Un caso borde habitual en máquinas de Turing es una entrada que empieza bien (`"111+11="`) pero contiene caracteres extra después del delimitador esperado (`"111+11=1"`). En `tests/run_tests.ml`, `check_blocked` verifica que tanto `unary_add.json` como `universal_unary_add.json` devuelvan `Error (ExecutionError _)` en ese escenario, garantizando que nunca acepten resultados con símbolos residuales en la cinta.
+
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="s16"></a>
+## 🔗 Recursos oficiales y lecturas relacionadas
+
+* [Documentación oficial de OCaml](https://ocaml.org/docs/)
+* [Gestor de paquetes OPAM](https://opam.ocaml.org/)
+* [Repositorio de Yojson](https://github.com/ocaml-community/yojson)
+* [README del proyecto](./README.md) · [Guía JSON](./json.md) · [Fundamentos de la máquina de Turing](./m_turing.md)
+
+---
+
+**Autor:** sternero<br>
+Hecho con ❤️ en [42 Málaga](https://www.42malaga.com/)<br>
+*Última actualización: diciembre de 2026*
+
+⬆️ [Volver arriba](#arriba)

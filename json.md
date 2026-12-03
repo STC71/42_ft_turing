@@ -1,4 +1,16 @@
-# 🧩 json.md — Guía Visual y Práctica de los Archivos JSON de `ft_turing`
+<a id="arriba"></a>
+# 🧩 Guía visual y práctica de JSON para `ft_turing`
+
+<div align="center">
+
+[![OCaml](https://img.shields.io/badge/OCaml-EC6813?style=for-the-badge)](https://ocaml.org/docs/)
+[![Yojson](https://img.shields.io/badge/Yojson-4B6B88?style=for-the-badge)](https://github.com/ocaml-community/yojson)
+[![JSON](https://img.shields.io/badge/JSON-000000?style=for-the-badge)](https://www.json.org/json-es.html)
+[![OPAM](https://img.shields.io/badge/OPAM-EC6813?style=for-the-badge)](https://opam.ocaml.org/)
+[![GNU Make](https://img.shields.io/badge/GNU_Make-427819?style=for-the-badge)](https://www.gnu.org/software/make/)
+[![42 Málaga](https://img.shields.io/badge/42-Malaga-00A3E0?style=for-the-badge)](https://www.42malaga.com/)
+
+</div>
 
 > **«Un buen formato de datos es como una partitura musical bien escrita: cualquier intérprete puede leerla sin dudas y ejecutar exactamente la melodía prevista.»**
 
@@ -9,10 +21,29 @@ Esta guía está diseñada para que **cualquier persona** —sin necesidad de sa
 * 🏠 [**`README.md`**](./README.md) — Visión general del proyecto, historia de la Máquina de Turing, compilación y uso.
 
 * 🐫 [**`Ocaml.md`**](./Ocaml.md) — Guía práctica de OCaml desde cero aplicada al código del simulador.
+* 🧠 [**`m_turing.md`**](./m_turing.md) — Fundamentos conceptuales, ejecución de las máquinas y complejidad temporal.
 
+### 🧭 Índice
+
+- [1. JSON explicado de forma sencilla](#json-intro)
+- [2. Estructura de una máquina JSON](#json-esquema)
+- [Cómo leer una transición](#json-regla)
+- [3. Las cinco máquinas](#json-maquinas)
+  - [Suma unaria](#json-unary)
+  - [Palíndromos](#json-palindrome)
+  - [Lenguaje $0^n1^n$](#json-0n1n)
+  - [Lenguaje $0^{2n}$](#json-02n)
+  - [Máquina universal](#json-universal)
+- [4. Pruebas](#json-pruebas)
+- [5. Auditoría y casos borde](#json-auditoria)
+- [Lecturas relacionadas](#json-lecturas)
+
+---
+
+<a id="json-intro"></a>
 ## 📦 1. ¿Qué es JSON en palabras de andar por casa?
 
-**JSON** (*JavaScript Object Notation*) es simplemente una forma ordenada de escribir fichas de información usando **llaves `{ }`**, **corchetes `[ ]`** y **parejas de `"clave": valor`**.
+**JSON** (*JavaScript Object Notation*, notación de objetos de JavaScript) es un formato de texto para representar datos con **llaves `{ }`**, **corchetes `[ ]`** y **parejas `"clave": valor`**.
 
 ### 🗂️ Analogía cotidiana: una ficha de biblioteca
 
@@ -26,6 +57,11 @@ Imagina una ficha de cartulina donde apuntas los datos de un libro:
 
 En `ft_turing`, cada archivo `.json` es la **ficha técnica completa de una Máquina de Turing**: dice cómo se llama, qué letras conoce, cuál es su casilla vacía, en qué estados puede estar y qué reglas sigue en cada situación.
 
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="json-esquema"></a>
 ## 🏗️ 2. Anatomía de una Máquina de Turing en JSON
 
 Todos los archivos de `machines/` siguen exactamente la misma plantilla con **7 campos obligatorios**:
@@ -40,6 +76,17 @@ Todos los archivos de `machines/` siguen exactamente la misma plantilla con **7 
 | **`"finals"`** | Lista de textos | Los estados de parada válida donde la máquina termina su trabajo. | Debe ser un subconjunto válido de `states`. | 
 | **`"transitions"`** | Objeto (`{ ... }`) | El libro de instrucciones agrupado por estado. | Cada clave debe estar en `states` y contener una lista de reglas deterministas. | 
 
+```text
+Archivo JSON --> parseo --> validacion de campos y reglas --> maquina lista
+                                      |
+                                      +-- si algo no cuadra: error explicito
+```
+
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="json-regla"></a>
 ### 🔎 ¿Cómo se lee una regla dentro de `"transitions"`?
 
 Cada regla tiene 4 piezas:
@@ -52,8 +99,25 @@ Léelo como una frase en español:
 
 > *«Si estoy en este estado y **leo (`read`)** un `'1'` bajo el cabezal, **escribo (`write`)** un `'1'`, muevo el cabezal un paso a la **derecha (`action`: `RIGHT` o `LEFT`)** y paso al estado **`to_state`** (`scan_left_ones`).»*
 
+```text
+(estado actual, simbolo leido)
+             |
+             v
+          transicion
+             |
+             +-- escribir un simbolo
+             +-- mover LEFT o RIGHT
+             +-- cambiar al estado destino
+```
+
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="json-maquinas"></a>
 ## 🤖 3. Las 5 Máquinas de Turing de `machines/` explicadas paso a paso
 
+<a id="json-unary"></a>
 ### ➕ Máquina 1: `machines/unary_add.json` — Suma unaria
 
 #### 💡 ¿Qué es la notación unaria?
@@ -88,6 +152,11 @@ En lugar de escribir `3 + 2 = 5` en base 10, en **unario** cada número se repre
 
 * **Complejidad temporal teórica:** $O(n)$ (recorre la cinta de izquierda a derecha una sola vez y retrocede una casilla).
 
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="json-palindrome"></a>
 ### 🔄 Máquina 2: `machines/palindrome.json` — Decisor de palíndromos
 
 #### 💡 ¿Qué problema resuelve?
@@ -123,6 +192,11 @@ Piensa en comprobar una palabra tapando con fichas de colores los extremos que y
 
 * **Complejidad temporal teórica:** $O(n^2)$ (en cada una de las $n/2$ parejas recorre la cinta de extremo a extremo).
 
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="json-0n1n"></a>
 ### ⚖️ Máquina 3: `machines/0n1n.json` — Lenguaje $0^n1^n$
 
 #### 💡 ¿Qué problema resuelve?
@@ -153,6 +227,11 @@ Decide si la entrada está formada por $n$ **ceros seguidos exactamente de** $n$
 
 * **Complejidad temporal teórica:** $O(n^2)$ (va y vuelve emparejando cada `0` con su `1` correspondiente).
 
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="json-02n"></a>
 ### 👯 Máquina 4: `machines/0_2n.json` — Lenguaje $0^{2n}$
 
 #### 💡 ¿Qué problema resuelve?
@@ -185,6 +264,11 @@ Usa dos estados como un **interruptor de luz (encendido / apagado)**:
 
 * **Comprobación con `--complexity`:** `./ft_turing --complexity machines/0_2n.json "0000"` muestra la traza y confirma el crecimiento lineal `O(n)`.
 
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="json-universal"></a>
 ### 🌀 Máquina 5: `machines/universal_unary_add.json` — Simulador de `unary_add` codificado en cinta
 
 #### 💡 ¿Por qué es tan especial esta máquina?
@@ -224,6 +308,11 @@ A:1.+=/I:S/F:H/T:S1>L1R;L1>L1R;L+>C1R;C1>R1R;R1>R1R;R=>V.R;V.>E.L;E1>H.L#111+11=
 
 * **Complejidad temporal teórica:** $O(n)$ (recorre la cabecera codificada y la suma unaria en una sola pasada lineal).
 
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="json-pruebas"></a>
 ## 🧪 4. Cómo se prueban estos JSON en `tests/run_tests.ml` y `make test`
 
 Ejecutando **`make test`** (que compila y lanza `tests/run_tests.ml`), se verifica automáticamente:
@@ -231,6 +320,11 @@ Ejecutando **`make test`** (que compila y lanza `tests/run_tests.ml`), se verifi
 * Que las entradas inválidas para una máquina (como `"111="` o `"111+11=1"` en `unary_add.json`) activan la detección de bloqueo (`ExecutionError`) sin crashear.
 * Que archivos vacíos, JSON mal formados o entradas con caracteres prohibidos son rechazados de forma limpia.
 
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="json-auditoria"></a>
 ## 🛡️ 5. Ampliación: Control de fin de cinta tras `=` y trazabilidad en defensa
 
 En la auditoría final de las máquinas JSON se ha añadido una comprobación explícita de fin de entrada tras el signo `=` en las dos máquinas de suma unaria:
@@ -239,8 +333,26 @@ En la auditoría final de las máquinas JSON se ha añadido una comprobación ex
 * **`sim_V` en `machines/universal_unary_add.json`:** replica exactamente esa misma verificación en la máquina simuladora (`R=>V.R;V.>E.L;E1>H.L`), manteniendo una correspondencia 1 a 1 entre la tabla de transiciones codificada en la cinta y los estados del JSON.
 * **Limpieza de estados declarados en `machines/palindrome.json`:** todos los estados declarados en `"states"` forman parte activa del grafo de transiciones, facilitando su lectura y defensa en evaluación.
 
-## 🔗 Siguientes Lecturas
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="json-lecturas"></a>
+## 🔗 Recursos y siguientes lecturas
 
 * 🏠 [**`README.md`**](./README.md)**:** comandos de ejecución, arquitectura general, módulo de complejidad, pruebas y contexto histórico.
 
 * 🐫 [**`Ocaml.md`**](./Ocaml.md)**:** cómo lee, valida, ejecuta, prueba y analiza la complejidad nuestro código OCaml sin mutaciones ni *crashes*.
+* 🧠 [**`m_turing.md`**](./m_turing.md) — Fundamentos teóricos y recorrido de las cinco máquinas.
+* 📘 [JSON en español](https://www.json.org/json-es.html) — Referencia del formato JSON.
+* 🧰 [Yojson](https://github.com/ocaml-community/yojson) — Biblioteca OCaml utilizada para leer JSON.
+
+⬆️ [Volver arriba](#arriba)
+
+---
+
+**Autor:** sternero<br>
+Hecho con ❤️ en [42 Málaga](https://www.42malaga.com/)<br>
+*Última actualización: diciembre de 2026*
+
+⬆️ [Volver arriba](#arriba)

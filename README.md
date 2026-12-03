@@ -1,4 +1,16 @@
+<a id="arriba"></a>
 # ⚙️ ft_turing — Simulador Funcional de Máquina de Turing
+
+<div align="center">
+
+[![OCaml](https://img.shields.io/badge/OCaml-EC6813?style=for-the-badge)](https://ocaml.org/docs/)
+[![Yojson](https://img.shields.io/badge/Yojson-4B6B88?style=for-the-badge)](https://github.com/ocaml-community/yojson)
+[![JSON](https://img.shields.io/badge/JSON-000000?style=for-the-badge)](https://www.json.org/json-es.html)
+[![OPAM](https://img.shields.io/badge/OPAM-EC6813?style=for-the-badge)](https://opam.ocaml.org/)
+[![GNU Make](https://img.shields.io/badge/GNU_Make-427819?style=for-the-badge)](https://www.gnu.org/software/make/)
+[![42 Málaga](https://img.shields.io/badge/42-Malaga-00A3E0?style=for-the-badge)](https://www.42malaga.com/)
+
+</div>
 
 > **«Comprender cómo funciona una máquina de cálculo desde su raíz nos permite ver el software no como magia oscura, sino como reglas claras aplicadas paso a paso.»**
 
@@ -18,9 +30,26 @@ El proyecto está diseñado para cumplir de forma estricta con todas las especif
 📚 **Documentación didáctica enlazada del proyecto:**
 * 🐫 **[`Ocaml.md`](./Ocaml.md):** guía completa paso a paso de OCaml desde cero aplicada al código de `ft_turing`, con ejemplos cotidianos.
 * 🧩 **[`json.md`](./json.md):** guía visual y práctica para entender el formato JSON, las 5 máquinas de Turing y la codificación de la máquina simuladora.
+* 🧠 **[`m_turing.md`](./m_turing.md):** explicación conceptual de la máquina de Turing, las máquinas implementadas y la complejidad temporal.
+
+### 🧭 Índice
+
+- [Qué es una máquina de Turing](#concepto)
+- [Requisitos del proyecto](#requisitos)
+- [Compilación y uso rápido](#compilar)
+- [Flujo de ejecución](#flujo)
+- [Máquinas incluidas](#maquinas)
+- [Crear una máquina propia](#maquina-propia)
+- [Complejidad temporal](#complejidad)
+- [Pruebas](#pruebas)
+- [Solución de problemas](#ayuda)
+- [Estructura](#estructura)
+- [Estado del proyecto](#estado)
+- [Auditoría y casos borde](#auditoria)
 
 ---
 
+<a id="concepto"></a>
 ## 🧠 ¿Qué es una Máquina de Turing?
 
 La máquina de Turing ha sido fundamental en la desarrollo de la informática moderna. <br>
@@ -60,10 +89,14 @@ Con este mecanismo tan simple —leer, escribir, moverse y cambiar de estado— 
 - Impulsó el software y la IA: Al imaginar una máquina capaz de ejecutar distintas instrucciones según los datos, abrió el camino a los programas informáticos y a la inteligencia artificial.
 
 ### 📽️ Videos relacionados:
-¿Qué es una máquina de Turing? [Video 1](https://youtu.be/iaXLDz_UeYY?si=43sdzoffSOgNZHwl) ... [Video 2](https://youtu.be/Es2NwtUwVc0?si=i5A_nz_R9XnFTtu_)
+¿Qué es una máquina de Turing? [Video 1](https://youtu.be/iaXLDz_UeYY?si=43sdzoffSOgNZHwl) ... [Video 2](https://youtu.be/Es2NwtUwVc0?si=i5A_nz_R9XnFTtu_) ... [Video 3](https://youtu.be/NS-NQ5mCSs8?si=c8eRAuOsn6J1EAAJ)
+
+⬆️ [Volver arriba](#arriba)
+
 
 ---
 
+<a id="requisitos"></a>
 ## 📋 Requisitos y Reglas del Proyecto
 
 Para que la implementación sea válida y supere con excelencia tanto la revisión de código como la defensa técnica, se respetan las siguientes exigencias:
@@ -72,7 +105,7 @@ Para que la implementación sea válida y supere con excelencia tanto la revisi�
 | :--- | :--- | :--- |
 | **Paradigma** | Programación funcional estricta | Priorizar inmutabilidad, recursión, `map`, `fold`, `iter`, funciones anónimas y constantes; evitar lógica imperativa innecesaria. |
 | **Sintaxis OCaml** | Sin `;;` en código fuente | El token `;;` pertenece al intérprete interactivo y **nunca** debe aparecer en los archivos entregados. |
-| **Compilación y OPAM** | `Makefile` con `ocamlc` y `ocamlopt` | Debe compilar en bytecode y código nativo, detectar librerías/herramientas faltantes e instalarlas vía `OPAM` sin pedir pasos manuales previos al evaluador. |
+| **Compilación y OPAM** | `Makefile` con `ocamlc` y `ocamlopt` | Requiere `make` y `opam` instalados; comprueba el switch e instala mediante OPAM las herramientas OCaml y librerías que falten. Compila en bytecode y código nativo. |
 | **Interfaz CLI** | Soporte de `-h`, `--help` y `--complexity` | Muestra la ayuda (`ft_turing [-h] [--complexity] jsonfile input`) y permite activar el informe de complejidad temporal. |
 | **Validación JSON e input** | Cero *crashes* y rechazo seguro | Valida sintaxis y semántica del JSON y de la entrada; rechaza archivos inexistentes, vacíos, mal formados o inconsistentes con mensajes claros. |
 | **Reglas del alfabeto** | Caracteres de longitud 1 y `blank` | Cada símbolo del alfabeto tiene longitud exacta de `1`; el carácter `blank` pertenece al alfabeto y **nunca** puede formar parte de la entrada. |
@@ -80,13 +113,19 @@ Para que la implementación sea válida y supere con excelencia tanto la revisi�
 | **Bonus (Complejidad)** | Análisis de complejidad temporal | Calcula y clasifica el crecimiento temporal (`O(1)`, `O(n)`, `O(n^2)`, etc.) del algoritmo ejecutado cuando la parte obligatoria está perfecta. |
 | **Defensa del código** | Dominio total del diseño | Todo el código debe estar claro, modular y explicado para poder justificar cualquier decisión durante la evaluación. |
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="compilar"></a>
 ## 🛠️ Compilación y Uso Rápido
 
 ```bash
-# Compila automáticamente (instalando paquetes OPAM si faltan) con ocamlopt y ocamlc
-make
+# Muestra los comandos disponibles del Makefile
+make help
+
+# Compila en código nativo y bytecode; instala las dependencias OPAM que falten
+make build
 
 # Muestra la ayuda del programa
 ./ft_turing --help
@@ -105,8 +144,36 @@ make
 make test
 ```
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="flujo"></a>
+## 🔄 Flujo de Ejecución
+
+```text
+Argumentos CLI
+      |
+      v
+Leer JSON --> Validar maquina e input
+                    |
+                    v
+             Ejecutar transiciones
+               /             \
+              v               v
+       Traza de cinta    --complexity
+               \             /
+                +-----+-----+
+                      |
+                      v
+             Resultado o error claro
+```
+
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="maquinas"></a>
 ## 🤖 Las 5 Máquinas de Turing Incluidas (`machines/`)
 
 Tienes la explicación detallada, paso a paso y con ejemplos en **[`json.md`](./json.md)**:
@@ -117,8 +184,47 @@ Tienes la explicación detallada, paso a paso y con ejemplos en **[`json.md`](./
 4. **`machines/0_2n.json` (Lenguaje $0^{2n}$):** decide si la entrada es una cadena de ceros de longitud par (por ejemplo `00` o `0000`, pero no `000` ni `00000`), escribiendo `'y'` o `'n'` a la derecha del último carácter antes de detenerse.
 5. **`machines/universal_unary_add.json` (Simulador de suma unaria):** máquina capaz de simular `unary_add` recibiendo en su cinta su alfabeto, estados, transiciones e input codificados.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="maquina-propia"></a>
+## 🧩 Crear y Ejecutar una Máquina Propia
+
+El simulador carga la descripción desde el archivo JSON indicado en la línea de comandos, por lo que puedes probar una máquina nueva sin modificar el código OCaml. Cada descripción debe incluir los siete campos obligatorios:
+
+| Campo | Qué contiene |
+|---|---|
+| `name` | Nombre no vacío de la máquina. |
+| `alphabet` | Símbolos únicos de un carácter, incluido el símbolo blanco. |
+| `blank` | Símbolo blanco; debe pertenecer al alfabeto y no aparecer en la entrada. |
+| `states` | Estados únicos y no vacíos. |
+| `initial` | Estado inicial, declarado en `states`. |
+| `finals` | Lista de estados de parada, incluidos en `states`. |
+| `transitions` | Reglas agrupadas por estado de origen. |
+
+Cada transición indica qué hacer al leer un símbolo:
+
+```json
+{ "read": "1", "to_state": "HALT", "write": "1", "action": "RIGHT" }
+```
+
+La regla escribe `1`, mueve el cabezal una casilla a la derecha y cambia al estado `HALT`. Las acciones válidas son `LEFT` y `RIGHT`; asegúrate también de que cada transición apunte a un estado declarado y no haya dos reglas para el mismo símbolo leído en un estado. La [guía de JSON](./json.md) explica el formato completo con ejemplos.
+
+Guarda la descripción, por ejemplo, como `machines/mi_maquina.json`, y ejecútala igual que las incluidas:
+
+```bash
+./ft_turing machines/mi_maquina.json "111"
+./ft_turing --complexity machines/mi_maquina.json "111"
+```
+
+El programa valida el JSON y la entrada antes de simular. Si una configuración no tiene una transición aplicable y no está en un estado final, informa del bloqueo en lugar de continuar silenciosamente.
+
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="complejidad"></a>
 ## 📊 Bonus: Módulo de Complejidad Temporal (`src/complexity.ml` y `--complexity`)
 
 El módulo `src/complexity.ml`, integrado directamente en `src/formatter.ml` y `src/main.ml` mediante la opción **`--complexity`**, implementa en estilo puramente funcional el análisis de **complejidad temporal** (`O(1)`, `O(log n)`, `O(n)`, `O(n log n)`, `O(n^2)`, `O(2^n)`, `O(n!)`):
@@ -126,8 +232,11 @@ El módulo `src/complexity.ml`, integrado directamente en `src/formatter.ml` y `
 * Genera entradas de prueba de tamaño creciente compatibles con el alfabeto de la máquina (`build_probe_inputs` y `collect_samples`).
 * Clasifica la curva de crecimiento observada (`classify_growth`) y adjunta el informe al final de la traza cuando se pasa `--complexity`.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="pruebas"></a>
 ## 🧪 Batería de Pruebas (`tests/run_tests.ml` y `make test`)
 
 La suite en `tests/run_tests.ml` (ejecutable cómodamente con **`make test`**) comprueba de forma funcional y sin *crashes*:
@@ -135,23 +244,45 @@ La suite en `tests/run_tests.ml` (ejecutable cómodamente con **`make test`**) c
 * **Simulación y bloqueo de las 5 máquinas:** cintas finales esperadas en `unary_add`, `palindrome`, `0n1n`, `0_2n` y `universal_unary_add`, así como detección de bloqueo (`ExecutionError`) en entradas inválidas.
 * **Complejidad y CLI:** cálculo de muestras y estimación asintótica en `Complexity`, más soporte de `--help` y `--complexity`.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="ayuda"></a>
+## 🧰 Solución de Problemas
+
+| Situación | Qué comprobar |
+|---|---|
+| `make` no genera el ejecutable | `make` muestra la ayuda; ejecuta `make build` para compilar y crear `./ft_turing`. |
+| Falla la comprobación de dependencias | El Makefile requiere que `opam` esté instalado. Después configura el switch e instala mediante OPAM las herramientas OCaml y `yojson` que falten. |
+| El programa rechaza el archivo o la entrada | Comprueba que el JSON tenga los siete campos obligatorios, que todos los símbolos de la entrada pertenezcan al alfabeto y que no incluyas el símbolo `blank`. |
+| La máquina termina con un bloqueo | Revisa que exista una transición para el estado y símbolo actuales, o que la máquina llegue a uno de sus estados finales. Un bloqueo indica que no hay una regla aplicable. |
+| Quieres empezar desde una compilación limpia | Ejecuta `make fclean` y después `make build`; esto elimina los binarios y artefactos generados por el proyecto antes de recompilar. |
+
+⬆️ [Volver arriba](#arriba)
+
+---
+
+<a id="estructura"></a>
 ## 🗂️ Estructura del Repositorio
 
 ```text
 ft_turing/
-├── Makefile          # Compilación (ocamlc / ocamlopt), OPAM automático y regla `make test`
-├── README.md         # Documentación general del proyecto
-├── Ocaml.md          # Guía didáctica de OCaml desde cero para este proyecto
-├── json.md           # Guía visual y práctica de JSON y de las 5 máquinas de Turing
-├── src/              # Código fuente funcional en OCaml (types.ml, tape.ml, machine.ml, complexity.ml, parser.ml, formatter.ml, main.ml)
-├── machines/         # Descripciones JSON de las 5 máquinas y casos de prueba
-└── tests/            # Batería de pruebas de validación, simulación, bloqueo y complejidad (run_tests.ml)
++-- Makefile          # Compilacion, dependencias OPAM y pruebas
++-- README.md         # Guia general y comandos del proyecto
++-- Ocaml.md          # Guia practica de OCaml funcional
++-- json.md           # Formato JSON y maquinas implementadas
++-- m_turing.md       # Fundamentos y conceptos teoricos
++-- src/              # Codigo fuente en OCaml
++-- machines/         # Descripciones JSON de las maquinas
++-- tests/            # Bateria de pruebas automatizadas
 ```
+
+⬆️ [Volver arriba](#arriba)
 
 ---
 
+<a id="estado"></a>
 ## 🚧 Estado Actual del Avance
 
 * **`src/types.ml`**, **`src/tape.ml`**, **`src/machine.ml`**, **`src/complexity.ml`**, **`src/parser.ml`**, **`src/formatter.ml`**, **`src/main.ml`** y **`Makefile`** *(completados e integrados con `parser`, `--complexity` y `make test`)*.
@@ -159,8 +290,11 @@ ft_turing/
 * **`tests/run_tests.ml`** *(completado: cubre validaciones, las 5 máquinas, bloqueos, complejidad y opciones CLI)*.
 * **`Ocaml.md`**, **`json.md`** y **`README.md`** *(ampliados y enlazados entre sí al finalizar todas las implementaciones)*.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
+<a id="auditoria"></a>
 ## 🛡️ Auditoría Final de Calidad y Casos Borde (Preparación 125 %)
 
 Tras revisar de extremo a extremo el motor funcional, las 5 descripciones JSON, el módulo de complejidad y la suite de pruebas frente a la especificación del proyecto, se han consolidado los siguientes refinamientos sin alterar la arquitectura base:
@@ -170,10 +304,12 @@ Tras revisar de extremo a extremo el motor funcional, las 5 descripciones JSON, 
 * **Clasificación asintótica reforzada en `src/complexity.ml`:** `classify_growth` evalúa conjuntamente las cotas de razón ($\text{pasos}/n$ y $\text{pasos}/n^2$) y el factor de crecimiento relativo entre muestras consecutivas (`max_step_factor`) para distinguir con mayor precisión curvas constantes, lineales, cuadráticas y exponenciales.
 * **Cobertura ampliada en `tests/run_tests.ml`:** la batería verifica tanto las cintas finales exactas de las 5 máquinas (incluyendo `universal_unary_add.json` con su cadena de reglas actualizada) como el bloqueo controlado ante símbolos residuales tras `=`.
 
+⬆️ [Volver arriba](#arriba)
+
 ---
 
-Autor:    **sternero**
+**Autor:** sternero<br>
+Hecho con ❤️ en [42 Málaga](https://www.42malaga.com/)<br>
+*Última actualización: diciembre de 2026*
 
-Hecho con ❤️ en [42 Málaga](https://youtu.be/DGQQ13ywGUM?si=xC_Gq7_WQSkL69O4)
-
-*Última Actualización: Diciembre 2026*
+⬆️ [Volver arriba](#arriba)

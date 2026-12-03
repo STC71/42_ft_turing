@@ -6,7 +6,7 @@ open Parser
 open Formatter
 
 (* ----------------------------------------------------------------------------
- * Secuencia de colores ANSI y separador visual para la guía interactiva
+ * Secuencia de colores ANSI y separador visual para la guia interactiva
  * ---------------------------------------------------------------------------- *)
 let c_reset = "\027[0m"
 let c_bold = "\027[1m"
@@ -24,11 +24,11 @@ let step_divider =
 
 (* ----------------------------------------------------------------------------
  * Funcion: wait_for_enter
- * Que hace: Pausa la ejecución de la guía interactiva hasta que el evaluador
- *   pulse Intro, y a continuación imprime el separador visual con dos saltos
- *   de línea antes y después de la barra separadora.
- * Como lo hace: Escribe el aviso con `print_string`, vacía el búfer de `stdout`
- *   con `flush`, lee una línea con `read_line ()` capturando `End_of_file`
+ * Que hace: Pausa la ejecucion de la guia interactiva hasta que el evaluador
+ *   pulse Intro, y a continuacion imprime el separador visual con dos saltos
+ *   de linea antes y despues de la barra separadora.
+ * Como lo hace: Escribe el aviso con `print_string`, vacia el bufer de `stdout`
+ *   con `flush`, lee una linea con `read_line ()` capturando `End_of_file`
  *   si se redirige la entrada, e imprime `step_divider`.
  * Por que esta hecha asi: Permite avanzar con calma durante la defensa,
  *   comentar cada punto y ejecutar pruebas manuales sin que se pierda texto.
@@ -48,14 +48,14 @@ let wait_for_enter () : unit =
 (* ----------------------------------------------------------------------------
  * Funcion: print_step_header
  * Que hace: Imprime una ficha completa para el paso `step_num` de `total_steps`
- *   con su título, qué se comprueba, cómo se realiza, contexto conceptual o
- *   analogía cotidiana, resultado esperado, comando manual sugerido y
- *   explicación detallada de dicho comando.
+ *   con su titulo, que se comprueba, como se realiza, contexto conceptual o
+ *   analogia cotidiana, resultado esperado, comando manual sugerido y
+ *   explicacion detallada de dicho comando.
  * Como lo hace: Muestra cada campo etiquetado con colores ANSI y emojis
  *   mediante `print_endline` de forma pura.
- * Por que esta hecha asi: Estandariza la información clave antes de ejecutar
- *   cada bloque para que la evaluación sea transparente y didáctica.
- * Para que sirve: Guiar paso a paso al evaluador durante la auditoría.
+ * Por que esta hecha asi: Estandariza la informacion clave antes de ejecutar
+ *   cada bloque para que la evaluacion sea transparente y didactica.
+ * Para que sirve: Guiar paso a paso al evaluador durante la auditoria.
  * ---------------------------------------------------------------------------- *)
 let print_step_header ~(step_num : int) ~(title : string) ~(what : string)
     ~(how : string) ~(context_note : string) ~(expected : string)
@@ -65,10 +65,10 @@ let print_step_header ~(step_num : int) ~(title : string) ~(what : string)
   in
   print_endline
     (c_bold ^ c_cyan ^ "▶ " ^ progress ^ " · " ^ title ^ c_reset);
-  print_endline (c_blue ^ "  📌 Qué se comprueba: " ^ c_reset ^ what);
-  print_endline (c_blue ^ "  ⚙️  Cómo se realiza: " ^ c_reset ^ how);
+  print_endline (c_blue ^ "  📌 Que se comprueba: " ^ c_reset ^ what);
+  print_endline (c_blue ^ "  ⚙️  Como se realiza: " ^ c_reset ^ how);
   print_endline
-    (c_cyan ^ "  💡 Conceptos y analogía: " ^ c_reset ^ context_note);
+    (c_cyan ^ "  💡 Conceptos y analogia: " ^ c_reset ^ context_note);
   print_endline (c_green ^ "  🎯 Resultado esperado: " ^ c_reset ^ expected);
   print_endline
     (c_magenta ^ "  🧪 Prueba manual sugerida: " ^ c_reset ^ c_bold ^ manual_cmd
@@ -78,13 +78,13 @@ let print_step_header ~(step_num : int) ~(title : string) ~(what : string)
 (* ----------------------------------------------------------------------------
  * Funcion: print_check_report
  * Que hace: Imprime un informe detallado de las subpruebas ejecutadas en un
- *   paso, explicando por qué cada caso correcto es válido o qué fallo se ha
+ *   paso, explicando por que cada caso correcto es valido o que fallo se ha
  *   producido si algo no coincide.
  * Como lo hace: Recorre una lista de pares `(etiqueta, explicacion_y_resultado)`
  *   con `List.iter` sin mutar estado.
- * Por que esta hecha asi: Evita respuestas genéricas y ofrece trazabilidad
- *   exacta de cada verificación durante la defensa.
- * Para que sirve: Justificar el resultado de cada comprobación ante el
+ * Por que esta hecha asi: Evita respuestas genericas y ofrece trazabilidad
+ *   exacta de cada verificacion durante la defensa.
+ * Para que sirve: Justificar el resultado de cada comprobacion ante el
  *   evaluador.
  * ---------------------------------------------------------------------------- *)
 let print_check_report ~(passed : bool) ~(summary_ok : string)
@@ -107,13 +107,13 @@ let print_check_report ~(passed : bool) ~(summary_ok : string)
 (* ----------------------------------------------------------------------------
  * Funcion: make_temp_file
  * Que hace: Crea un archivo temporal con el contenido `raw_text` y devuelve
- *   su ruta para probar casos de lectura, formato o validación sin ensuciar
+ *   su ruta para probar casos de lectura, formato o validacion sin ensuciar
  *   el repositorio.
  * Como lo hace: Solicita una ruta temporal con `Filename.temp_file`, escribe
  *   el contenido en binario con `open_out_bin` y `output_string`, y cierra el
  *   canal.
- * Por que esta hecha asi: Permite reproducir ficheros vacíos, corruptos o con
- *   errores semánticos de forma aislada y determinista.
+ * Por que esta hecha asi: Permite reproducir ficheros vacios, corruptos o con
+ *   errores semanticos de forma aislada y determinista.
  * Para que sirve: Probar `read_file_contents`, parseo y `load_and_validate`.
  * ---------------------------------------------------------------------------- *)
 let make_temp_file (prefix : string) (raw_text : string) : string =
@@ -130,7 +130,7 @@ let make_temp_file (prefix : string) (raw_text : string) : string =
  * Como lo hace: Comprueba `Sys.file_exists path` y llama a `Sys.remove path`
  *   ignorando errores de borrado.
  * Por que esta hecha asi: Evita dejar archivos temporales acumulados tras
- *   ejecutar la batería de pruebas.
+ *   ejecutar la bateria de pruebas.
  * Para que sirve: Limpieza ordenada de recursos temporales.
  * ---------------------------------------------------------------------------- *)
 let remove_temp_file (path : string) : unit =
@@ -140,12 +140,12 @@ let remove_temp_file (path : string) : unit =
 
 (* ----------------------------------------------------------------------------
  * Funcion: last_tape_string
- * Que hace: Obtiene la representación textual (`tape_to_string`) de la cinta
- *   final de un historial de configuraciones no vacío.
- * Como lo hace: Invierte `history` con `List.rev` para tomar la última
- *   configuración y aplica `tape_to_string`.
+ * Que hace: Obtiene la representacion textual (`tape_to_string`) de la cinta
+ *   final de un historial de configuraciones no vacio.
+ * Como lo hace: Invierte `history` con `List.rev` para tomar la ultima
+ *   configuracion y aplica `tape_to_string`.
  * Por que esta hecha asi: Reutiliza las funciones puras del motor y de `Tape`.
- * Para que sirve: Comprobar el estado final de la cinta en las máquinas.
+ * Para que sirve: Comprobar el estado final de la cinta en las maquinas.
  * ---------------------------------------------------------------------------- *)
 let last_tape_string (history : configuration list) : string =
   match List.rev history with
@@ -155,11 +155,11 @@ let last_tape_string (history : configuration list) : string =
 (* ----------------------------------------------------------------------------
  * Funcion: string_contains
  * Que hace: Comprueba si `sub` aparece como subcadena dentro de `s`.
- * Como lo hace: Genera los índices válidos con `List.init` y comprueba con
+ * Como lo hace: Genera los indices validos con `List.init` y comprueba con
  *   `List.exists` y `String.sub`.
  * Por que esta hecha asi: Evita excepciones y facilita verificar marcas `'y'`
  *   o `'n'` en la cinta final.
- * Para que sirve: Validar las marcas de decisión exigidas por el enunciado.
+ * Para que sirve: Validar las marcas de decision exigidas por el enunciado.
  * ---------------------------------------------------------------------------- *)
 let string_contains (s : string) (sub : string) : bool =
   let len_s = String.length s in
@@ -172,20 +172,20 @@ let string_contains (s : string) (sub : string) : bool =
 
 (* ----------------------------------------------------------------------------
  * Funcion: assert_true
- * Que hace: Convierte una condición booleana en `Ok ()` o `Error mensaje`.
- * Como lo hace: Evalúa `cond` con `if ... then Ok () else Error ...`.
- * Por que esta hecha asi: Mantiene la composición funcional basada en `result`.
- * Para que sirve: Verificar cada aserción de forma limpia.
+ * Que hace: Convierte una condicion booleana en `Ok ()` o `Error mensaje`.
+ * Como lo hace: Evalua `cond` con `if ... then Ok () else Error ...`.
+ * Por que esta hecha asi: Mantiene la composicion funcional basada en `result`.
+ * Para que sirve: Verificar cada asercion de forma limpia.
  * ---------------------------------------------------------------------------- *)
 let assert_true (label : string) (cond : bool) : (unit, string) result =
   if cond then Ok () else Error ("Fallo en prueba: " ^ label)
 
 (* ----------------------------------------------------------------------------
  * Funcion: run_all_checks
- * Que hace: Evalúa secuencialmente una lista de resultados `(unit, string) result`
- *   deteniéndose en el primer error.
+ * Que hace: Evalua secuencialmente una lista de resultados `(unit, string) result`
+ *   deteniendose en el primer error.
  * Como lo hace: Usa `List.fold_left` propagando cualquier `Error`.
- * Por que esta hecha asi: Permite encadenar múltiples aserciones sin bucles
+ * Por que esta hecha asi: Permite encadenar multiples aserciones sin bucles
  *   imperativos.
  * Para que sirve: Ejecutar grupos de pruebas de forma determinista.
  * ---------------------------------------------------------------------------- *)
@@ -200,12 +200,12 @@ let run_all_checks (checks : (unit, string) result list) : (unit, string) result
 
 (* ----------------------------------------------------------------------------
  * Funcion: build_toplevel_terminator
- * Que hace: Construye en tiempo de ejecución la secuencia de dos puntos y
+ * Que hace: Construye en tiempo de ejecucion la secuencia de dos puntos y
  *   coma consecutivos sin escribirla como literal directo en este archivo.
  * Como lo hace: Concatena dos caracteres `';'` creados con `String.make 1 ';'`.
  * Por que esta hecha asi: Permite comprobar la ausencia del terminador de
- *   intérprete interactivo en los archivos fuente sin crear falsos positivos
- *   en el propio código de pruebas.
+ *   interprete interactivo en los archivos fuente sin crear falsos positivos
+ *   en el propio codigo de pruebas.
  * Para que sirve: Auditar el cumplimiento de la regla del enunciado sobre el
  *   cierre de expresiones en archivos entregados.
  * ---------------------------------------------------------------------------- *)
@@ -215,15 +215,15 @@ let build_toplevel_terminator () : string =
 
 (* ----------------------------------------------------------------------------
  * Funcion: step_check_no_toplevel_terminator
- * Que hace: Comprueba que ningún archivo fuente `.ml` o `.mli` en `src/` o
+ * Que hace: Comprueba que ningun archivo fuente `.ml` o `.mli` en `src/` o
  *   `tests/` use dos puntos y coma consecutivos como terminador de sentencia.
  * Como lo hace: Ejecuta `grep -rnE --include="*.ml" --include="*.mli"` con
- *   el patrón de cierre al inicio o final de línea sobre `src/` y `tests/`.
- * Por que esta hecha asi: En el intérprete interactivo se usan dos puntos y
- *   coma consecutivos para evaluar una frase, pero en código compilado son
- *   innecesarios y el enunciado prohíbe dejarlos en los archivos entregados
+ *   el patron de cierre al inicio o final de linea sobre `src/` y `tests/`.
+ * Por que esta hecha asi: En el interprete interactivo se usan dos puntos y
+ *   coma consecutivos para evaluar una frase, pero en codigo compilado son
+ *   innecesarios y el enunciado prohibe dejarlos en los archivos entregados
  *   (como dejar marcas de tiza en la pizarra una vez terminado el dibujo).
- * Para que sirve: Verificar una regla genérica clave del enunciado.
+ * Para que sirve: Verificar una regla generica clave del enunciado.
  * ---------------------------------------------------------------------------- *)
 let step_check_no_toplevel_terminator () : (unit, string) result =
   let term = build_toplevel_terminator () in
@@ -237,25 +237,25 @@ let step_check_no_toplevel_terminator () : (unit, string) result =
     ^ "\" src/ tests/"
   in
   let cmd_detail =
-    "Qué hace: busca dos puntos y coma consecutivos al principio o final de "
-    ^ "línea dentro de los archivos de código fuente OCaml. Cómo: '-r' "
-    ^ "recorre carpetas, '-n' muestra el número de línea, '-E' activa "
-    ^ "expresiones regulares extendidas y '--include' limita la búsqueda a "
-    ^ "archivos .ml y .mli para no leer binarios compilados. Por qué: "
-    ^ "demuestra de forma objetiva que el código compila limpia y "
-    ^ "funcionalmente sin depender del terminador de sesión interactiva."
+    "Que hace: busca dos puntos y coma consecutivos al principio o final de "
+    ^ "linea dentro de los archivos de codigo fuente OCaml. Como: '-r' "
+    ^ "recorre carpetas, '-n' muestra el numero de linea, '-E' activa "
+    ^ "expresiones regulares extendidas y '--include' limita la busqueda a "
+    ^ "archivos .ml y .mli para no leer binarios compilados. Por que: "
+    ^ "demuestra de forma objetiva que el codigo compila limpia y "
+    ^ "funcionalmente sin depender del terminador de sesion interactiva."
   in
   let () =
     print_step_header ~step_num:1
-      ~title:"Ausencia del terminador de intérprete en archivos fuente"
+      ~title:"Ausencia del terminador de interprete en archivos fuente"
       ~what:
-        "Que no aparezcan dos puntos y coma consecutivos cerrando líneas o sentencias en los archivos .ml o .mli de src/ ni tests/."
+        "Que no aparezcan dos puntos y coma consecutivos cerrando lineas o sentencias en los archivos .ml o .mli de src/ ni tests/."
       ~how:
         "Se lanza grep sobre los archivos fuente .ml y .mli de src/ y tests/ comprobando que no haya coincidencias."
       ~context_note:
-        "Imagina una pizarra donde haces cálculos provisionales con marcas de tiza: al entregar el trabajo limpio borras las marcas sobrantes porque el compilador ya delimita las definiciones por sí solo."
+        "Imagina una pizarra donde haces calculos provisionales con marcas de tiza: al entregar el trabajo limpio borras las marcas sobrantes porque el compilador ya delimita las definiciones por si solo."
       ~expected:
-        "Cero coincidencias en archivos fuente (código de salida de grep distinto de 0)."
+        "Cero coincidencias en archivos fuente (codigo de salida de grep distinto de 0)."
       ~manual_cmd ~cmd_detail
   in
   let no_matches = Sys.command grep_cmd <> 0 in
@@ -263,10 +263,10 @@ let step_check_no_toplevel_terminator () : (unit, string) result =
   let details =
     [
       ( "src/*.ml",
-        "Ningún módulo del núcleo funcional depende del cierre de sesión interactiva."
+        "Ningun modulo del nucleo funcional depende del cierre de sesion interactiva."
       );
       ( "tests/*.ml",
-        "La propia batería de pruebas respeta la misma convención limpia de código compilado."
+        "La propia bateria de pruebas respeta la misma convencion limpia de codigo compilado."
       );
     ]
   in
@@ -274,9 +274,9 @@ let step_check_no_toplevel_terminator () : (unit, string) result =
     print_check_report
       ~passed:(Result.is_ok res)
       ~summary_ok:
-        "No se hallaron cierres de intérprete en los archivos fuente .ml/.mli."
+        "No se hallaron cierres de interprete en los archivos fuente .ml/.mli."
       ~summary_err:
-        "Se detectaron dos puntos y coma consecutivos actuando como cierre en algún archivo fuente."
+        "Se detectaron dos puntos y coma consecutivos actuando como cierre en algun archivo fuente."
       ~items:details
   in
   let () = wait_for_enter () in
@@ -284,50 +284,50 @@ let step_check_no_toplevel_terminator () : (unit, string) result =
 
 (* ----------------------------------------------------------------------------
  * Funcion: step_modules_guide
- * Que hace: Explica el propósito de cada módulo del proyecto (`types`,
+ * Que hace: Explica el proposito de cada modulo del proyecto (`types`,
  *   `tape`, `machine`, `complexity`, `parser`, `formatter`, `main`) y aclara
- *   qué es la CLI (interfaz de línea de comandos) con ejemplos cotidianos.
- * Como lo hace: Muestra la función de cada archivo de `src/`, el flujo entre
- *   ellos y una explicación clara de la CLI, esperando Intro para avanzar.
+ *   que es la CLI (interfaz de linea de comandos) con ejemplos cotidianos.
+ * Como lo hace: Muestra la funcion de cada archivo de `src/`, el flujo entre
+ *   ellos y una explicacion clara de la CLI, esperando Intro para avanzar.
  * Por que esta hecha asi: Facilita defender la arquitectura modular en la
- *   evaluación mostrando cómo cada pieza tiene una única responsabilidad.
- * Para que sirve: Servir de guía técnica y pedagógica durante la defensa.
+ *   evaluacion mostrando como cada pieza tiene una unica responsabilidad.
+ * Para que sirve: Servir de guia tecnica y pedagogica durante la defensa.
  * ---------------------------------------------------------------------------- *)
 let step_modules_guide () : (unit, string) result =
   let cmd_detail =
-    "Qué hace: lista los archivos dentro de src/ con sus permisos, tamaño y "
-    ^ "fecha de modificación. Cómo: 'ls -la src/' combina '-l' (formato "
-    ^ "detallado) y '-a' (incluye archivos ocultos si existieran). Por qué: "
-    ^ "permite verificar rápidamente que todos los módulos esperados están "
-    ^ "presentes y no hay archivos residuales mezclados con el código."
+    "Que hace: lista los archivos dentro de src/ con sus permisos, tamano y "
+    ^ "fecha de modificacion. Como: 'ls -la src/' combina '-l' (formato "
+    ^ "detallado) y '-a' (incluye archivos ocultos si existieran). Por que: "
+    ^ "permite verificar rapidamente que todos los modulos esperados estan "
+    ^ "presentes y no hay archivos residuales mezclados con el codigo."
   in
   let () =
     print_step_header ~step_num:2
-      ~title:"Guía explicativa de todos los módulos y del concepto de CLI"
+      ~title:"Guia explicativa de todos los modulos y del concepto de CLI"
       ~what:
-        "Comprender qué hace cada módulo (types, tape, machine, complexity, parser, formatter y main) y cómo funciona la CLI (interfaz de línea de comandos)."
+        "Comprender que hace cada modulo (types, tape, machine, complexity, parser, formatter y main) y como funciona la CLI (interfaz de linea de comandos)."
       ~how:
-        "Se revisa uno a uno cada módulo de src/, su analogía cotidiana y cómo se comunica con la CLI y los archivos de descripción."
+        "Se revisa uno a uno cada modulo de src/, su analogia cotidiana y como se comunica con la CLI y los archivos de descripcion."
       ~context_note:
-        "¿Qué es la CLI (Command-Line Interface / interfaz de línea de comandos)? Es la forma de hablar con el programa escribiendo órdenes en la terminal, como pedir en una ventanilla indicando el servicio y los datos exactos (por ejemplo: './ft_turing maquina.json 1001')."
+        "Que es la CLI (Command-Line Interface / interfaz de linea de comandos)? Es la forma de hablar con el programa escribiendo ordenes en la terminal, como pedir en una ventanilla indicando el servicio y los datos exactos (por ejemplo: './ft_turing maquina.json 1001')."
       ~expected:
-        "Claridad total sobre la separación de responsabilidades y el flujo funcional de datos entre módulos."
+        "Claridad total sobre la separacion de responsabilidades y el flujo funcional de datos entre modulos."
       ~manual_cmd:"ls -la src/" ~cmd_detail
   in
   print_endline
-    "  • src/types.ml      -> Define los tipos de datos (estados, direcciones IZQUIERDA/DERECHA, cinta, errores y configuraciones). Analogía: las fichas y el reglamento del juego.";
+    "  • src/types.ml      -> Define los tipos de datos (estados, direcciones IZQUIERDA/DERECHA, cinta, errores y configuraciones). Analogia: las fichas y el reglamento del juego.";
   print_endline
-    "  • src/tape.ml       -> Representa la cinta infinita de forma inmutable y mueve el cabezal añadiendo celdas en blanco cuando se llega a un extremo. Analogía: un rollo de cinta que se alarga solo con tramos vacíos si hace falta.";
+    "  • src/tape.ml       -> Representa la cinta infinita de forma inmutable y mueve el cabezal anadiendo celdas en blanco cuando se llega a un extremo. Analogia: un rollo de cinta que se alarga solo con tramos vacios si hace falta.";
   print_endline
-    "  • src/machine.ml    -> Ejecuta transición a transición, comprueba si se alcanza un estado final o si la máquina se bloquea. Analogía: el árbitro que aplica la regla correspondiente o avisa si no hay movimiento posible.";
+    "  • src/machine.ml    -> Ejecuta transicion a transicion, comprueba si se alcanza un estado final o si la maquina se bloquea. Analogia: el arbitro que aplica la regla correspondiente o avisa si no hay movimiento posible.";
   print_endline
-    "  • src/complexity.ml -> Mide cuántos pasos se realizan al variar la longitud de entrada y estima la complejidad temporal (bonus). Analogía: anotar cuántos pasos tarda una tarea al duplicar el tamaño del paquete.";
+    "  • src/complexity.ml -> Mide cuantos pasos se realizan al variar la longitud de entrada y estima la complejidad temporal (bonus). Analogia: anotar cuantos pasos tarda una tarea al duplicar el tamano del paquete.";
   print_endline
-    "  • src/parser.ml     -> Lee el archivo de descripción, interpreta su estructura y valida que sintaxis, alfabeto, estados, transiciones y entrada sean coherentes. Analogía: el control de calidad que revisa que el formulario esté completo y sin datos contradictorios.";
+    "  • src/parser.ml     -> Lee el archivo de descripcion, interpreta su estructura y valida que sintaxis, alfabeto, estados, transiciones y entrada sean coherentes. Analogia: el control de calidad que revisa que el formulario este completo y sin datos contradictorios.";
   print_endline
-    "  • src/formatter.ml  -> Da formato legible a la cinta marcando el cabezal (por ejemplo <x>), a las trazas paso a paso, a los errores y a los informes. Analogía: el marcador de pantalla que muestra en qué casilla está la ficha en cada turno.";
+    "  • src/formatter.ml  -> Da formato legible a la cinta marcando el cabezal (por ejemplo <x>), a las trazas paso a paso, a los errores y a los informes. Analogia: el marcador de pantalla que muestra en que casilla esta la ficha en cada turno.";
   print_endline
-    "  • src/main.ml       -> Lee los argumentos de la CLI (-h, --help, --complexity, archivo e entrada), orquesta la ejecución y devuelve el código de salida apropiado. Analogía: la recepción que interpreta la petición del usuario y coordina el trabajo.";
+    "  • src/main.ml       -> Lee los argumentos de la CLI (-h, --help, --complexity, archivo e entrada), orquesta la ejecucion y devuelve el codigo de salida apropiado. Analogia: la recepcion que interpreta la peticion del usuario y coordina el trabajo.";
   let () =
     print_check_report ~passed:true
       ~summary_ok:
@@ -336,10 +336,10 @@ let step_modules_guide () : (unit, string) result =
       ~items:
         [
           ( "Acoplamiento bajo",
-            "La cinta y el motor no dependen de cómo se lee el archivo ni de cómo se imprime por pantalla."
+            "La cinta y el motor no dependen de como se lee el archivo ni de como se imprime por pantalla."
           );
           ( "Trazabilidad",
-            "Cada error o paso se representa de forma explícita mediante tipos y resultados funcionales."
+            "Cada error o paso se representa de forma explicita mediante tipos y resultados funcionales."
           );
         ]
   in
@@ -348,35 +348,35 @@ let step_modules_guide () : (unit, string) result =
 
 (* ----------------------------------------------------------------------------
  * Funcion: step_validation_and_edge_cases
- * Que hace: Comprueba casos límite de archivos, formato de descripción,
- *   reglas semánticas de la máquina y validación de la cadena de entrada.
- * Como lo hace: Crea ficheros temporales con distintos fallos típicos y
+ * Que hace: Comprueba casos limite de archivos, formato de descripcion,
+ *   reglas semanticas de la maquina y validacion de la cadena de entrada.
+ * Como lo hace: Crea ficheros temporales con distintos fallos tipicos y
  *   comprueba que `load_and_validate` rechace todos mediante `Error`.
  * Por que esta hecha asi: Garantiza que el programa nunca se cuelga ni
- *   acepta definiciones incoherentes o entradas inválidas.
- * Para que sirve: Validar la robustez del análisis y la validación previa a
- *   la simulación.
+ *   acepta definiciones incoherentes o entradas invalidas.
+ * Para que sirve: Validar la robustez del analisis y la validacion previa a
+ *   la simulacion.
  * ---------------------------------------------------------------------------- *)
 let step_validation_and_edge_cases () : (unit, string) result =
   let cmd_detail =
-    "Qué hace: invoca ./ft_turing pasando una ruta de archivo que no existe y "
-    ^ "una entrada '0'. Cómo: envía dos argumentos posicionales en la CLI "
-    ^ "(el archivo de descripción y la cadena de entrada). Por qué: permite "
+    "Que hace: invoca ./ft_turing pasando una ruta de archivo que no existe y "
+    ^ "una entrada '0'. Como: envia dos argumentos posicionales en la CLI "
+    ^ "(el archivo de descripcion y la cadena de entrada). Por que: permite "
     ^ "comprobar en vivo que ante un archivo inexistente el programa informa "
-    ^ "del error con claridad y termina con código distinto de cero sin "
+    ^ "del error con claridad y termina con codigo distinto de cero sin "
     ^ "provocar un fallo no controlado."
   in
   let () =
     print_step_header ~step_num:3
-      ~title:"Validación de formato, semántica y casos límite de entrada"
+      ~title:"Validacion de formato, semantica y casos limite de entrada"
       ~what:
-        "Rechazar con error controlado archivos inexistentes o vacíos, texto mal formado, campos obligatorios ausentes o de tipo incorrecto, símbolos de longitud distinta de 1, duplicados, carácter en blanco fuera del alfabeto, transiciones hacia estados inexistentes, lecturas duplicadas y carácter en blanco dentro de la entrada."
+        "Rechazar con error controlado archivos inexistentes o vacios, texto mal formado, campos obligatorios ausentes o de tipo incorrecto, simbolos de longitud distinta de 1, duplicados, caracter en blanco fuera del alfabeto, transiciones hacia estados inexistentes, lecturas duplicadas y caracter en blanco dentro de la entrada."
       ~how:
         "Se generan archivos temporales con cada tipo de error y se comprueba que load_and_validate devuelva Error en todos ellos."
       ~context_note:
-        "¿Qué es un archivo con formato estructurado tipo ficha (JSON)? Es un formato de texto con etiquetas y listas (como una ficha de matrícula con campos 'nombre', 'alfabeto', 'estados', etc.). Igual que rechazas una matrícula sin nombre o con un dato imposible, el programa rechaza descripciones incompletas o incoherentes."
+        "Que es un archivo con formato estructurado tipo ficha (JSON)? Es un formato de texto con etiquetas y listas (como una ficha de matricula con campos 'nombre', 'alfabeto', 'estados', etc.). Igual que rechazas una matricula sin nombre o con un dato imposible, el programa rechaza descripciones incompletas o incoherentes."
       ~expected:
-        "Todos los casos inválidos son rechazados de forma controlada sin caídas ni excepciones sin capturar."
+        "Todos los casos invalidos son rechazados de forma controlada sin caidas ni excepciones sin capturar."
       ~manual_cmd:"./ft_turing archivo_inexistente.json 0" ~cmd_detail
   in
   let empty_path = make_temp_file "ft_empty_" "" in
@@ -455,23 +455,23 @@ let step_validation_and_edge_cases () : (unit, string) result =
   let res = run_all_checks checks in
   let details =
     [
-      ( "archivo inexistente o vacío",
-        "Es correcto rechazarlos porque no existe descripción válida de la máquina que simular."
+      ( "archivo inexistente o vacio",
+        "Es correcto rechazarlos porque no existe descripcion valida de la maquina que simular."
       );
       ( "estructura mal formada o campo faltante",
-        "Es correcto rechazarlos porque falta información estructural obligatoria (como los estados finales o un bloque cerrado)."
+        "Es correcto rechazarlos porque falta informacion estructural obligatoria (como los estados finales o un bloque cerrado)."
       );
-      ( "tipo incorrecto o símbolo de longitud distinta de 1",
-        "Es correcto rechazarlos porque el alfabeto requiere símbolos de un único carácter y tipos coherentes."
+      ( "tipo incorrecto o simbolo de longitud distinta de 1",
+        "Es correcto rechazarlos porque el alfabeto requiere simbolos de un unico caracter y tipos coherentes."
       );
-      ( "duplicados o carácter en blanco fuera del alfabeto",
-        "Es correcto rechazarlos porque generan ambigüedad o contradicen la definición formal del alfabeto."
+      ( "duplicados o caracter en blanco fuera del alfabeto",
+        "Es correcto rechazarlos porque generan ambiguedad o contradicen la definicion formal del alfabeto."
       );
       ( "estado destino inexistente o lectura duplicada",
         "Es correcto rechazarlos porque apuntar a un estado inexistente o duplicar una lectura rompe la coherencia de las transiciones."
       );
-      ( "carácter en blanco o símbolo ajeno en la entrada",
-        "Es correcto rechazarlos porque el carácter en blanco representa celdas vacías no permitidas en la entrada y todo símbolo debe pertenecer al alfabeto."
+      ( "caracter en blanco o simbolo ajeno en la entrada",
+        "Es correcto rechazarlos porque el caracter en blanco representa celdas vacias no permitidas en la entrada y todo simbolo debe pertenecer al alfabeto."
       );
     ]
   in
@@ -479,9 +479,9 @@ let step_validation_and_edge_cases () : (unit, string) result =
     print_check_report
       ~passed:(Result.is_ok res)
       ~summary_ok:
-        "Todos los casos inválidos fueron rechazados de forma limpia y controlada."
+        "Todos los casos invalidos fueron rechazados de forma limpia y controlada."
       ~summary_err:
-        "Alguna entrada o descripción inválida no fue rechazada como se esperaba."
+        "Alguna entrada o descripcion invalida no fue rechazada como se esperaba."
       ~items:details
   in
   let () = wait_for_enter () in
@@ -489,41 +489,43 @@ let step_validation_and_edge_cases () : (unit, string) result =
 
 (* ----------------------------------------------------------------------------
  * Funcion: step_machines_and_subject_rules
- * Que hace: Comprueba la expansión de la cinta, las situaciones de bloqueo
- *   y las 5 máquinas solicitadas en el enunciado (suma unaria, palíndromo,
- *   0^n1^n, 0^{2n} y simulación de suma unaria), incluyendo las marcas 'y' / 'n'.
+ * Que hace: Comprueba la expansion de la cinta, las situaciones de bloqueo
+ *   y las 5 maquinas solicitadas en el enunciado (suma unaria, palindromo,
+ *   0^n1^n, 0^{2n} y simulacion de suma unaria), incluyendo las marcas 'y' / 'n'.
  * Como lo hace: Ejecuta `load_and_validate` y `run_simulation` sobre casos
- *   válidos y bloqueados comprobando cinta final, marcas `'y'`/`'n'` y
+ *   validos y bloqueados comprobando cinta final, marcas `'y'`/`'n'` y
  *   `ExecutionError`.
- * Por que esta hecha asi: Verifica tanto el cálculo correcto como las reglas
- *   concretas de decisión y manejo de bloqueos exigidas por el enunciado[cite: 7, 8, 23, 24].
+ * Por que esta hecha asi: Verifica tanto el calculo correcto como las reglas
+ *   concretas de decision y manejo de bloqueos exigidas por el enunciado.
  * Para que sirve: Auditar de forma exhaustiva la parte obligatoria.
  * ---------------------------------------------------------------------------- *)
 let step_machines_and_subject_rules () : (unit, string) result =
   let cmd_detail =
-    "Qué hace: ejecuta la máquina de palíndromos sobre la entrada '1001' "
-    ^ "mostrando la evolución de la cinta en cada paso. Cómo: pasa como "
+    "Que hace: ejecuta la maquina de palindromos sobre la entrada '1001' "
+    ^ "mostrando la evolucion de la cinta en cada paso. Como: pasa como "
     ^ "argumentos la ruta de machines/palindrome.json y la cadena '1001' a "
-    ^ "./ft_turing. Por qué: permite comprobar visualmente cómo la máquina "
+    ^ "./ft_turing. Por que: permite comprobar visualmente como la maquina "
     ^ "compara los extremos y escribe 'y' antes de detenerse, tal como "
-    ^ "indica el enunciado[cite: 7, 24]."
+    ^ "indica el enunciado."
+  in
+  let ctx_detail =
+    "• Suma unaria: sumar contando con marcas iguales (como sumar 3 palotes '111' + 2 palotes '11' juntandolos en unario).\n"
+    ^ "  • Palindromo: palabra que se lee igual de izquierda a derecha que de derecha a izquierda (como 'reconocer' o '1001').\n"
+    ^ "  • 0^n1^n: una cantidad n de ceros seguida exactamente de la misma cantidad n de unos (por ejemplo '000111').\n"
+    ^ "  • 0^{2n}: una cantidad par de ceros (como '00' o '0000', pero no '000').\n"
+    ^ "  • Marcas 'y' / 'n': escribir 'y' (si) o 'n' (no) en la cinta antes de parar, como poner un sello de «cumple» o «no cumple» al final del expediente.\n"
+    ^ "  • Simulacion de suma unaria: una maquina que recibe en su propia entrada tanto las reglas/datos de la maquina sumadora como la suma a calcular, como una maquina programable que lee las instrucciones en el mismo papel."
   in
   let () =
     print_step_header ~step_num:4
-      ~title:"Reglas finas del enunciado, bloqueos y las 5 máquinas"
+      ~title:"Reglas finas del enunciado, bloqueos y las 5 maquinas"
       ~what:
-        "Expansión de cinta, detección de bloqueos, suma unaria, detección de palíndromos, idiomas 0^n1^n y 0^{2n} (escribiendo 'y' o 'n' antes de detenerse) y simulación de suma unaria[cite: 7, 8, 23, 24]."
+        "Expansion de cinta, deteccion de bloqueos, suma unaria, deteccion de palindromos, idiomas 0^n1^n y 0^{2n} (escribiendo 'y' o 'n' antes de detenerse) y simulacion de suma unaria."
       ~how:
-        "Se cargan y simulan las máquinas de machines/ (más un caso de movimiento a la izquierda) verificando cintas finales, marcas 'y'/'n' y bloqueos controlados."
-      ~context_note:
-        "• Suma unaria: sumar contando con marcas iguales (como sumar 3 palotes '111' + 2 palotes '11' juntándolos en unario).\n"
-        ^ "  • Palíndromo: palabra que se lee igual de izquierda a derecha que de derecha a izquierda (como 'reconocer' o '1001').\n"
-        ^ "  • 0^n1^n: una cantidad n de ceros seguida exactamente de la misma cantidad n de unos (por ejemplo '000111').\n"
-        ^ "  • 0^{2n}: una cantidad par de ceros (como '00' o '0000', pero no '000')[cite: 8].\n"
-        ^ "  • Marcas 'y' / 'n': escribir 'y' (sí) o 'n' (no) en la cinta antes de parar, como poner un sello de «cumple» o «no cumple» al final del expediente[cite: 7, 24].\n"
-        ^ "  • Simulación de suma unaria: una máquina que recibe en su propia entrada tanto las reglas/datos de la máquina sumadora como la suma a calcular, como una máquina programable que lee las instrucciones en el mismo papel[cite: 8, 24]."
+        "Se cargan y simulan las maquinas de machines/ (mas un caso de movimiento a la izquierda) verificando cintas finales, marcas 'y'/'n' y bloqueos controlados."
+      ~context_note:ctx_detail
       ~expected:
-        "Cintas finales exactas, presencia de 'y'/'n' en los decisores de palíndromo, 0^n1^n y 0^{2n}, y error controlado de bloqueo cuando no hay transición aplicable[cite: 7, 8, 23, 24]."
+        "Cintas finales exactas, presencia de 'y'/'n' en los decisores de palindromo, 0^n1^n y 0^{2n}, y error controlado de bloqueo cuando no hay transicion aplicable."
       ~manual_cmd:"./ft_turing machines/palindrome.json 1001" ~cmd_detail
   in
   let left_tape_path =
@@ -565,10 +567,10 @@ let step_machines_and_subject_rules () : (unit, string) result =
         | Error (ExecutionError _) -> Ok ()
         | Error other ->
             Error
-              (label ^ ": se esperaba ExecutionError por bloqueo, llegó "
+              (label ^ ": se esperaba ExecutionError por bloqueo, llego "
              ^ error_to_string other)
         | Ok _ ->
-            Error (label ^ ": se esperaba bloqueo pero la máquina terminó"))
+            Error (label ^ ": se esperaba bloqueo pero la maquina termino"))
   in
   let res_left = check_ok "left_tape_expansion" left_tape_path "1" "1<1>" in
   let () = remove_temp_file left_tape_path in
@@ -603,17 +605,17 @@ let step_machines_and_subject_rules () : (unit, string) result =
   let res = run_all_checks checks in
   let details =
     [
-      ( "expansión de cinta",
-        "Es correcto porque al mover el cabezal más allá de los símbolos iniciales se crean celdas en blanco sin perder posiciones."
+      ( "expansion de cinta",
+        "Es correcto porque al mover el cabezal mas alla de los simbolos iniciales se crean celdas en blanco sin perder posiciones."
       );
       ( "suma unaria y bloqueos",
         "Es correcto porque '111+11=' produce el resultado esperado en unario y las entradas mal cerradas o incompletas disparan ExecutionError en vez de colgarse."
       );
-      ( "palíndromo, 0^n1^n y 0^{2n} con 'y'/'n'",
-        "Es correcto porque cada decisor valida el patrón correspondiente y escribe 'y' o 'n' antes de detenerse, cumpliendo el enunciado[cite: 7, 23, 24]."
+      ( "palindromo, 0^n1^n y 0^{2n} con 'y'/'n'",
+        "Es correcto porque cada decisor valida el patron correspondiente y escribe 'y' o 'n' antes de detenerse, cumpliendo el enunciado."
       );
-      ( "simulación de suma unaria",
-        "Es correcto porque la máquina universal interpreta la descripción y la entrada codificadas en la cinta y reproduce el cómputo de suma unaria[cite: 8, 24]."
+      ( "simulacion de suma unaria",
+        "Es correcto porque la maquina universal interpreta la descripcion y la entrada codificadas en la cinta y reproduce el computo de suma unaria."
       );
     ]
   in
@@ -621,9 +623,9 @@ let step_machines_and_subject_rules () : (unit, string) result =
     print_check_report
       ~passed:(Result.is_ok res)
       ~summary_ok:
-        "Todas las máquinas y reglas finas del enunciado se comportaron según lo esperado."
+        "Todas las maquinas y reglas finas del enunciado se comportaron segun lo esperado."
       ~summary_err:
-        "Alguna máquina, marca 'y'/'n' o caso de bloqueo no coincidió con lo esperado."
+        "Alguna maquina, marca 'y'/'n' o caso de bloqueo no coincidió con lo esperado."
       ~items:details
   in
   let () = wait_for_enter () in
@@ -632,35 +634,35 @@ let step_machines_and_subject_rules () : (unit, string) result =
 (* ----------------------------------------------------------------------------
  * Funcion: step_bonus_and_cli
  * Que hace: Audita la parte opcional (complejidad temporal con --complexity)
- *   y el comportamiento de la CLI (-h, --help, argumentos inválidos), recordando
- *   que la parte opcional solo puntúa si la obligatoria está completa y sin
- *   fallos[cite: 8].
+ *   y el comportamiento de la CLI (-h, --help, argumentos invalidos), recordando
+ *   que la parte opcional solo puntua si la obligatoria esta completa y sin
+ *   fallos.
  * Como lo hace: Ejecuta `analyze_machine_complexity` sobre `0_2n.json` y
- *   comprueba los códigos de salida de `./ft_turing` con distintas flags.
- * Por que esta hecha asi: Verifica tanto el cálculo de complejidad temporal
- *   como la interfaz de línea de comandos de forma reproducible.
+ *   comprueba los codigos de salida de `./ft_turing` con distintas flags.
+ * Por que esta hecha asi: Verifica tanto el calculo de complejidad temporal
+ *   como la interfaz de linea de comandos de forma reproducible.
  * Para que sirve: Validar la parte opcional y la usabilidad de la CLI.
  * ---------------------------------------------------------------------------- *)
 let step_bonus_and_cli () : (unit, string) result =
   let cmd_detail =
-    "Qué hace: lanza el análisis de complejidad temporal sobre "
-    ^ "machines/0_2n.json con la entrada '00'. Cómo: '--complexity' activa "
+    "Que hace: lanza el analisis de complejidad temporal sobre "
+    ^ "machines/0_2n.json con la entrada '00'. Como: '--complexity' activa "
     ^ "el modo opcional de complejidad en la CLI antes de la ruta del "
-    ^ "archivo y la entrada. Por qué: permite observar cómo crece el número "
-    ^ "de pasos al aumentar el tamaño de entrada, teniendo en cuenta que la "
-    ^ "parte opcional solo se evalúa si la obligatoria es perfecta[cite: 8]."
+    ^ "archivo y la entrada. Por que: permite observar como crece el numero "
+    ^ "de pasos al aumentar el tamano de entrada, teniendo en cuenta que la "
+    ^ "parte opcional solo se evalua si la obligatoria es perfecta."
   in
   let () =
     print_step_header ~step_num:5
-      ~title:"Evaluación de la parte opcional (complejidad temporal) y CLI"
+      ~title:"Evaluacion de la parte opcional (complejidad temporal) y CLI"
       ~what:
-        "Estimación de complejidad temporal lineal en 0_2n.json, generación de informe no vacío, soporte de -h / --help / --complexity y rechazo de argumentos inválidos."
+        "Estimacion de complejidad temporal lineal en 0_2n.json, generacion de informe no vacio, soporte de -h / --help / --complexity y rechazo de argumentos invalidos."
       ~how:
-        "Se llama a analyze_machine_complexity y se invoca ./ft_turing con distintas opciones comprobando los códigos de retorno."
+        "Se llama a analyze_machine_complexity y se invoca ./ft_turing con distintas opciones comprobando los codigos de retorno."
       ~context_note:
-        "La complejidad temporal mide cómo crecen los pasos de ejecución al hacer más grande la entrada (como notar que revisar una lista de 100 fichas lleva aproximadamente el doble de tiempo que revisar 50 fichas: crecimiento lineal). Recuerda que en el sistema de evaluación la parte opcional solo puntúa si la obligatoria está completa y sin fallos[cite: 8]."
+        "La complejidad temporal mide como crecen los pasos de ejecucion al hacer mas grande la entrada (como notar que revisar una lista de 100 fichas lleva aproximadamente el doble de tiempo que revisar 50 fichas: crecimiento lineal). Recuerda que en el sistema de evaluacion la parte opcional solo puntua si la obligatoria esta completa y sin fallos."
       ~expected:
-        "Clasificación lineal en 0_2n.json, informe generado, salida 0 en -h/--help/--complexity y salida distinta de 0 ante argumentos inválidos."
+        "Clasificacion lineal en 0_2n.json, informe generado, salida 0 en -h/--help/--complexity y salida distinta de 0 ante argumentos invalidos."
       ~manual_cmd:"./ft_turing --complexity machines/0_2n.json 00" ~cmd_detail
   in
   match load_and_validate "machines/0_2n.json" "00" with
@@ -700,10 +702,10 @@ let step_bonus_and_cli () : (unit, string) result =
             "Es correcto porque el recorrido de la cinta crece de forma lineal con la longitud de entrada."
           );
           ( "ayuda (-h / --help) y --complexity",
-            "Es correcto porque devuelven código 0 y muestran la información solicitada con claridad."
+            "Es correcto porque devuelven codigo 0 y muestran la informacion solicitada con claridad."
           );
-          ( "argumentos inválidos",
-            "Es correcto porque ejecutar sin argumentos o con una opción desconocida devuelve código distinto de cero sin fallar de forma inesperada."
+          ( "argumentos invalidos",
+            "Es correcto porque ejecutar sin argumentos o con una opcion desconocida devuelve codigo distinto de cero sin fallar de forma inesperada."
           );
         ]
       in
@@ -711,9 +713,9 @@ let step_bonus_and_cli () : (unit, string) result =
         print_check_report
           ~passed:(Result.is_ok res)
           ~summary_ok:
-            "El módulo de complejidad y las opciones de la CLI funcionaron correctamente."
+            "El modulo de complejidad y las opciones de la CLI funcionaron correctamente."
           ~summary_err:
-            "Alguna comprobación de complejidad o de argumentos de la CLI no superó la prueba."
+            "Alguna comprobacion de complejidad o de argumentos de la CLI no supero la prueba."
           ~items:details
       in
       let () = wait_for_enter () in
@@ -721,8 +723,8 @@ let step_bonus_and_cli () : (unit, string) result =
 
 (* ----------------------------------------------------------------------------
  * Funcion: main
- * Que hace: Orquesta los pasos interactivos de la guía y devuelve código `0`
- *   si todo se supera o `1` si alguna comprobación falla.
+ * Que hace: Orquesta los pasos interactivos de la guia y devuelve codigo `0`
+ *   si todo se supera o `1` si alguna comprobacion falla.
  * Como lo hace: Encadena las etapas con `Result.bind` y muestra el resultado
  *   final en `stdout` o `stderr`.
  * Por que esta hecha asi: Mantiene un flujo funcional limpio sin estado
@@ -737,7 +739,7 @@ let () =
      ^ c_reset);
     print_endline
       (c_bold ^ c_cyan
-     ^ "║        FT_TURING · GUÍA INTERACTIVA DE AUDITORÍA Y DEFENSA         ║"
+     ^ "║        FT_TURING · GUIA INTERACTIVA DE AUDITORIA Y DEFENSA         ║"
      ^ c_reset);
     print_endline
       (c_bold ^ c_cyan
@@ -756,7 +758,7 @@ let () =
       let () =
         print_endline
           (c_bold ^ c_green
-         ^ "\n🎉 Todas las etapas de la guía y validación pasaron correctamente."
+         ^ "\n🎉 Todas las etapas de la guia y validacion pasaron correctamente."
          ^ c_reset)
       in
       exit 0
